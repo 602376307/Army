@@ -139,6 +139,7 @@ button:disabled{cursor:not-allowed;}
 .btn:focus-visible,.mode-btn:focus-visible,.spin-btn:focus-visible,.lever:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px;}
 .btn-ghost{background:var(--panel-2);border-color:var(--line);color:var(--text);}
 .btn-ghost:hover:not(:disabled){background:#2b3650;}
+.btn-ghost.off{color:var(--dim);filter:saturate(.25);}
 .btn.active{background:var(--gold);color:#241504;border-color:var(--line);box-shadow:inset 0 3px 0 var(--gold-hi), inset 0 -3px 0 var(--gold-lo), 2px 2px 0 rgba(0,0,0,.45);}
 .btn-gold{
   background:var(--gold);color:#261604;border-color:var(--line);
@@ -362,10 +363,10 @@ button:disabled{cursor:not-allowed;}
 .next-wave-btn .nw-sub{font-family:var(--font-mono);font-size:9.5px;font-weight:800;opacity:.7;}
 .battle-scene{
   position:relative;flex:1;min-height:0;overflow:hidden;user-select:none;background:#0b1120;
-  touch-action:manipulation;
+  touch-action:none;
 }
 .battle-canvas{
-  position:absolute;inset:0;width:100%;height:100%;display:block;
+  position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;
   image-rendering:pixelated;image-rendering:crisp-edges;
 }
 .battle-scene::after{
@@ -635,6 +636,8 @@ button:disabled{cursor:not-allowed;}
 .fodder-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:12px 0 8px;flex-wrap:wrap;}
 .fodder-head b{font-size:12.5px;font-weight:900;color:var(--text);letter-spacing:.3px;}
 .fodder-head span{font-size:10.5px;color:var(--dim);}
+.fodder-tools{display:flex;gap:6px;margin-left:auto;}
+.fodder-tools .btn{height:28px;padding:0 10px;font-size:11px;}
 .fodder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(204px,1fr));gap:7px;}
 .fodder-card{
   position:relative;display:flex;flex-direction:column;gap:5px;padding:8px 9px;text-align:left;color:var(--text);
@@ -1013,10 +1016,10 @@ button:disabled{cursor:not-allowed;}
   .hud-chip{min-height:42px;padding:5px 8px 5px 6px;gap:7px;}
   .hud-chip strong{font-size:15px;}
   .hud-base{min-width:0;padding:6px 8px 7px;}
-  .top-actions{width:100%;gap:5px;}
-  .top-actions .mode-switch{flex:1 1 100%;}
-  .top-actions .mode-btn{flex:1;height:32px;}
-  .top-actions .btn{flex:1 1 auto;height:34px;padding:0 8px;font-size:11.5px;}
+  .top-actions{width:100%;gap:5px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));}
+  .top-actions .mode-switch{grid-column:1 / -1;display:flex;}
+  .top-actions .mode-btn{flex:1;height:36px;}
+  .top-actions .btn{width:100%;min-width:0;height:36px;padding:0 4px;font-size:11px;overflow:hidden;text-overflow:ellipsis;}
   .scene-panel{height:clamp(220px,52vw,320px);}
   .scene-topbar{padding:6px 8px;gap:6px;}
   .scene-title{font-size:12.5px;}
@@ -1024,9 +1027,14 @@ button:disabled{cursor:not-allowed;}
   .scene-sub{display:none;}
   .wave-pill{height:26px;padding:0 8px;font-size:10px;}
   .next-wave-btn{height:28px;padding:0 10px 0 8px;font-size:11.5px;}
-  .army-body{grid-template-columns:1fr;}
-  .roster{max-height:none;grid-template-columns:repeat(2,minmax(0,1fr));}
+  /* v3.3 移动端重排：战场后紧接转盘与营帐（方便边抽边吞噬/看属性），圣物与星愿顺延；待命列表限高滚动，详情紧贴其下 */
+  .army-panel{order:3;}
+  .relic-strip,.wish-strip{order:4;}
+  .army-body{display:flex;flex-direction:column;gap:8px;align-items:stretch;}
+  .roster{width:100%;max-height:min(34vh,300px);overflow-y:auto;grid-template-columns:repeat(2,minmax(0,1fr));}
+  .detail,.detail-empty{width:100%;min-height:0;}
   .army-hint{display:none;}
+  .detail-actions .btn{height:44px;font-size:13px;}
   .help-grid{grid-template-columns:1fr;}
   .toast-layer{top:42px;}
   .wave-callout b{font-size:26px;letter-spacing:4px;}
@@ -1067,7 +1075,7 @@ button:disabled{cursor:not-allowed;}
   .detail-stars{font-size:10px;}
   .army-panel{padding:10px 9px 12px;}
   .army-head h2{font-size:16px;}
-  .roster{grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:6px;}
+  .roster{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:min(32vh,260px);}
   .unit-card{min-height:62px;padding:6px 5px 9px 7px;gap:6px;}
   .uc-icon{flex:0 0 32px;width:32px;height:32px;}
   .uc-icon .icon{width:21px;height:21px;}
@@ -1077,7 +1085,30 @@ button:disabled{cursor:not-allowed;}
   .modal-head h3{font-size:18px;letter-spacing:1px;}
   .relic-grid,.path-grid,.tech-grid{grid-template-columns:1fr;}
   .relic-card p{min-height:0;}
-  .fodder-grid{grid-template-columns:1fr;}
+  /* 吞噬弹窗：全高弹性布局——头部/主力/底部确认栏固定，祭品两列可滚动，底部按钮始终可见 */
+  .modal.devour-modal{display:flex;flex-direction:column;width:100%;height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);overflow:hidden;padding:12px 10px 10px;}
+  .modal-root.has-auto-float .devour-modal{height:calc(100dvh - 96px);max-height:calc(100dvh - 96px);}
+  .devour-modal .modal-head{flex:0 0 auto;margin-bottom:6px;}
+  .devour-modal .modal-head p{display:none;}
+  .devour-modal .modal-head h3{font-size:17px;}
+  .devour-modal .devour-main{flex:0 0 auto;margin-bottom:6px;padding:7px 8px;}
+  .devour-modal .fodder-head{flex:0 0 auto;align-items:center;gap:4px;margin:4px 0;}
+  .devour-modal .fodder-head > span{display:none;}
+  .devour-modal .fodder-tools{width:100%;margin-left:0;}
+  .devour-modal .fodder-tools .btn{flex:1;height:34px;font-size:12px;}
+  .devour-modal .fodder-grid{flex:1 1 auto;min-height:0;overflow-y:auto;align-content:start;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:2px 2px 4px 0;}
+  .devour-modal .modal-foot{flex:0 0 auto;margin-top:8px;padding-top:8px;gap:8px;flex-direction:column;align-items:stretch;}
+  .devour-modal .devour-preview{width:100%;min-width:0;font-size:10.5px;}
+  .devour-modal .devour-preview .dp-list{max-height:52px;}
+  .devour-modal .modal-foot-actions{width:100%;display:grid;grid-template-columns:1fr;gap:6px;}
+  .devour-modal .modal-foot-actions .btn{width:100%;height:44px;}
+  .fodder-card{padding:6px 7px;gap:4px;}
+  .fodder-top{gap:5px;padding-right:24px;}
+  .fodder-icon{flex:0 0 26px;width:26px;height:26px;}
+  .fodder-icon .icon{width:18px;height:18px;}
+  .fodder-name{font-size:11px;}
+  .fodder-meta{font-size:8.5px;}
+  .fodder-preview{font-size:9.5px;}
   .end-card{padding:18px 13px 16px;}
   .end-card h2{font-size:29px;letter-spacing:4px;}
   .end-stats{grid-template-columns:repeat(2,1fr);}
@@ -1159,6 +1190,7 @@ button:disabled{cursor:not-allowed;}
       <button type="button" class="btn btn-ghost" id="btnCodex" title="兵种图鉴与星命祈愿：展示熟练度永久加成，可用星命碎片兑换超级英雄">图鉴 <b class="core-chip" id="fragChip">0</b></button>
       <button type="button" class="btn btn-ghost acc-btn" id="btnAccount" title="账号存档：输入任意 ID 即可建号 / 切换账号">账号 <span id="accountName">未登录</span></button>
       <button type="button" class="btn btn-ghost" id="btnHelp" title="查看玩法说明">玩法</button>
+      <button type="button" class="btn btn-ghost btn-sound" id="btnSound" title="开关战斗音效（开关保存在本机）" aria-pressed="true">音效：开</button>
     </div>
   </header>
 
@@ -1568,12 +1600,12 @@ buildPixelSprites();
    · 调参：直接改这里，或用 __ROLL_ARMY__.retune(patch) 运行时热覆盖
    · 单位：quality（品质）× growth（等级/星级/转职/觉醒）× combat（公式）
    · 圣物：relics.pool[].fx 聚合后由 recalcUnit / performAttack / damageUnit / weightedSymbol / rollSpinGrid / summonHits / spinCost / fodderXp 读取
-   · 无尽：endless 控制第 11 波起的波次生成；enemies.scale.*.endlessMul 控制续接难度
+   · 无尽：endless 控制第 11 波起的波次生成；enemies.scale.*.endlessLinear / endlessQuad / endlessQuad2 控制二次曲线续接难度
    ============================================================ */
 const pct = v => Math.round(v * 100) + '%';
 
 const BALANCE = {
-  version: '3.2',
+  version: '3.3',
 
   /* 结构性规则（改动后需刷新页面） */
   rules: {
@@ -1589,7 +1621,6 @@ const BALANCE = {
     prepTime: 10,
     // 波间不再自动倒计时（原 waveBreak 已移除）：击退一波后进入整备阶段，由玩家点击「下一波」→ nextWave() 开战
     engLv2FromQuality: 3,         // 品质 ≥ 此值的新兵，初始刻印直接为 Lv.2
-    injuryRatio: 0.72             // v3.0 战损：阵亡单位下一波以 72% 生命归队（存活单位回满；圣物「巨人之血」可提高）
   },
 
   /* 品质：只放大 生命 / 攻击 两个基础乘区，不再叠加到攻速与暴击。
@@ -1605,6 +1636,7 @@ const BALANCE = {
     starAt:  [3, 6, 9, 12],                 // 达到这些等级时升星（1★ → 5★）
     promote: { level: 5, mult: 1.10 },      // 转职阶跃
     awaken:  { level: 6, mult: 1.18 },      // 觉醒阶跃（职业特性同步强化）
+    heroAscend: { startLevel: 21, every: 5, mult: 1.10, maxTiers: 4 }, // v3.3 英雄星命突破：Lv.21 起每 5 级 生命/攻击 ×1.10，最多 4 层（Lv.36 封顶 ×1.4641）；配合二次敌人曲线避免长线无限膨胀
     haste:   { perLevel: 0.012, perStar: 0.02, awaken: 0.04, minInterval: 0.42, overflowToAtk: 0.85 }, // v2.6：攻速触顶后，溢出比例 × overflowToAtk 转化为攻击力（补偿机制）
     crit:    { perLevel: 0.008, perStar: 0.02, awaken: 0.03, cap: 0.65, max: 0.95, overflowToCritDmg: 1.0 }, // v2.7：成长项封顶 cap，总暴击封顶 max；超过 max 的溢出暴击按 overflowToCritDmg 转为爆伤
     roll:    { atk: [0.92, 1.08], hp: [0.92, 1.08], spd: [0.95, 1.05] },
@@ -1675,10 +1707,10 @@ const BALANCE = {
   economy: {
     killCoin:  { base: 1, perWave: 0.08 },                      // 击杀掉落 = round(coin * (base + perWave*wave))
     waveClear: { base: 12, perWave: 4, healPct: 1, endlessBonus: 0.04 },
-    /* v3.0 无损守波：本波无人阵亡时额外奖励军饷与天命值（战损只影响下波起始生命，不损失单位） */
+    /* v3.3 无损守波：本波无人阵亡时额外奖励军饷与天命值（阵亡单位下一波满状态归队，不损失单位） */
     perfect:   { coins: 2, perWave: 0, fate: 1 }
     // 守波军饷 = round((base + perWave*波次) × (1 + endlessBonus × max(0, 波次 - WAVES.length)))
-    // v3.0 起每波结束：存活单位回满，阵亡单位以 injuryRatio 生命归队（无损则额外奖励）
+    // v3.3 起每波结束：全员（含阵亡单位）满状态归队，不再有战损生命
   },
 
   /* 圣物：立即生效、唯一不重复。fx 为效果字段（可叠加），由 computeRelicBonus 聚合后供各公式读取。
@@ -1709,9 +1741,9 @@ const BALANCE = {
       { id: 'hawk_eye', name: '鹰眼徽记', glyph: '瞳', color: '#ffd36e', rarity: 'rare', combat: true, maxLevel: Infinity, tags: ['army'], fx: { critPct: 0.10 },
         desc(v) { return `所有我方单位暴击率 +${pct(v.critPct)}（可突破常规成长上限；暴击率封顶 95%，溢出的暴击率会转为暴击伤害）。`; } },
       { id: 'guardian_oath', name: '守望誓约', glyph: '誓', color: '#78c2ff', rarity: 'rare', combat: true, maxLevel: Infinity, tags: ['army'], fx: { drPct: 0.10 },
-        desc(v) { return `所有我方单位受到的伤害降低 ${pct(v.drPct)}，减伤上限同步提高 ${pct(v.drPct)}。`; } },
+        desc(v) { return `所有我方单位受到的伤害降低 ${pct(v.drPct)}（按层数收益递减，总减伤上限封顶 85%）。`; } },
       { id: 'blood_feast', name: '血宴之杯', glyph: '血', color: '#ff6f8b', rarity: 'rare', combat: true, maxLevel: Infinity, tags: ['army'], fx: { lifesteal: 0.12, healOnHitPct: 0.02 },
-        desc(v) { return `所有我方单位造成伤害时回复 ${pct(v.lifesteal)} 伤害的生命，并额外回复自身最大生命 ${pct(v.healOnHitPct)}（与「嗜血」刻印叠加）。`; } },
+        desc(v) { return `所有我方单位造成伤害时回复 ${pct(v.lifesteal)} 伤害的生命，并额外回复自身最大生命 ${pct(v.healOnHitPct)}（与「嗜血」刻印叠加；圣物吸血与命中回血叠层收益递减，单次命中回血上限 4% 最大生命）。`; } },
       /* —— 机运类：提高抽奖/连线/品质概率与军饷效率（weightedSymbol / rollSpinGrid / summonHits / spinCost / fodderXp 读取） —— */
       { id: 'lucky_coin', name: '幸运钱袋', glyph: '袋', color: '#ffd36e', rarity: 'common', tags: ['luck'], fx: { missRefundBonus: 2, spinCostPct: 0.12 },
         desc(v) { return `空线补贴 +${v.missRefundBonus} 金币；每次旋转的费用降低 ${pct(v.spinCostPct)}。`; } },
@@ -1729,8 +1761,6 @@ const BALANCE = {
         desc(v) { return `获得时天命值立即 +${v.startFate}（更快触发天降大奖保底；天命值账号跨局累计）。`; } },
       { id: 'lion_heart', name: '狮心战鼓', glyph: '狮', color: '#ffb36e', rarity: 'epic', combat: true, maxLevel: 2, tags: ['army'], fx: { dmgPct: 0.12 },
         desc(v) { return `所有我方单位造成的最终伤害 +${pct(v.dmgPct)}。`; } },
-      { id: 'titan_blood', name: '巨人之血', glyph: '巨', color: '#ff8f7e', rarity: 'rare', combat: true, maxLevel: 2, tags: ['army'], fx: { reviveHpPct: 0.20, hpPct: 0.08 },
-        desc(v) { return `阵亡单位下一波以额外 ${pct(v.reviveHpPct)} 生命归队（叠加基础战损 72%），且所有我方单位生命上限 +${pct(v.hpPct)}。`; } },
       { id: 'giant_slayer', name: '屠巨者', glyph: '屠', color: '#ff9a5c', rarity: 'rare', maxLevel: 2, tags: ['army'], fx: { bigDmgPct: 0.30 },
         desc(v) { return `对精英与领主造成的伤害 +${pct(v.bigDmgPct)}。`; } },
       { id: 'rune_tome', name: '符文禁典', glyph: '典', color: '#c4a0ff', rarity: 'rare', combat: true, maxLevel: 2, tags: ['sacrifice'], fx: { engPct: 0.25 },
@@ -1740,7 +1770,7 @@ const BALANCE = {
     ]
   },
 
-  /* 无尽模式：第 11 波起由生成器按固定种子续写波次（与标准 10 波衔接），难度按复利续接、奖励按波次持续增长
+  /* 无尽模式：第 11 波起由生成器按固定种子续写波次（与标准 10 波衔接），难度按二次多项式续接、奖励按波次持续增长
      v2.6：出怪数量不再无限增长——上限从 14 降到 10（第 23 波左右到顶），改走「更少但更硬」的路线，
      让单切型（百分比处决领主/精英）与坦克型（用自身生命打伤害）在后期同样有价值，群攻型不再是唯一解 */
   endless: {
@@ -1760,16 +1790,25 @@ const BALANCE = {
 
   /* v2.7 托管节奏：每 tickMs 毫秒推进一次（吞噬 → 摇奖 → 自动开下一波）；整备/布防阶段无事可做后等待 nextWaveDelay 秒自动迎战 */
   auto: { tickMs: 420, nextWaveDelay: 1.2 },
+  /* v3.3 战斗音效：WebAudio 即时合成的音量（0~1），无外部音频资源 */
+  sfx: { volume: 0.30 },
 
   /* 敌人：基础属性（roster）+ 波次缩放（scale），第 w 波从 0 起算 */
   enemies: {
     scale: {
       // 第 0~9 波：base + perWave*w + perWave2*w²  → 前期平缓、8~10 波加速
-      // 第 10 波起（无尽）：以第 9 波为锚点，按 (1 + endlessMul)^(w-9) 复利续接
-      hp:   { base: 1, perWave: 0.17, perWave2: 0.030,  endlessMul: 0.090, endlessAccel: 0.010 }, // v3.0 标准波次上调至适配军团/三选一圣物；无尽复利 9%，第 30 波起逐波加码（endlessAccel）防止后期雪球滚到无限波
-      atk:  { base: 1, perWave: 0.075, perWave2: 0.010, endlessMul: 0.035, endlessAccel: 0.005 }, // v3.0 第 10 波约 2.49×；无尽复利 3.5%
-      gate: { base: 1, perWave: 0.04, perWave2: 0.006, endlessMul: 0.033, endlessAccel: 0.004 }   // 第 10 波 1.846×；无尽复利 3.3%
+      // v3.3 第 10 波起（无尽）：彻底移除复利/指数加码，改为以第 10 波为锚点的两段二次多项式（见 waveScaleValue）：
+      //   n = idx - 9；n ≤ quadJoin(10)（第 11~20 波）：anchor + endlessLinear*n + endlessQuad*n²（平缓起步）
+      //   n > quadJoin（第 21 波起）：以第 20 波的数值与斜率连续接上 endlessQuad2*(n-10)²（更陡二次项，逐步收紧但不瞬间爆炸）
+      hp:   { base: 1, perWave: 0.17, perWave2: 0.030, endlessLinear: 0.20, endlessQuad: 0.080, endlessQuad2: 0.55 },
+      atk:  { base: 1, perWave: 0.075, perWave2: 0.010, endlessLinear: 0.08, endlessQuad: 0.020, endlessQuad2: 0.04 },
+      gate: { base: 1, perWave: 0.04, perWave2: 0.006, endlessLinear: 0.05, endlessQuad: 0.010, endlessQuad2: 0.015 }   // 单次漏怪伤害被 gateCap 封顶（普通 20% / 精英领主 32% 营地耐久），gate 缩放实际只影响是否触顶
     },
+    quadJoin: 10,             // 无尽二次曲线分段点：n=idx-9 超过 10（第 21 波起）切换更陡的第二段二次式
+    /* v3.2 无尽专属：精英/领主额外生命与「坚韧」控制抗性——英雄射程 0.645 + 星陨眩晕可大幅压缩敌方行进/输出时间，需用更肉的身板与抗性抵消，防单体永晕 */
+    bossHpMul: 1.60,          // 无尽第 11 波起，领主当波实际生命额外乘算
+    eliteHpMul: 1.25,         // 无尽第 11 波起，精英当波实际生命额外乘算
+    tenacity: { elite: 0.30, boss: 0.50 },   // 无尽控制抗性：受到的眩晕时长/减速幅度按比例缩减（普通怪为 0）
     roster: {
       grunt:  { name: '黑潮步卒', icon: 'grunt',  hp: 40,   atk: 6,  interval: 1.35, speed: 0.05,  gate: 3,  coin: 1,  armor: 0,    color: '#ff7a76', ranged: false },
       raider: { name: '噬风狼骑', icon: 'raider', hp: 28,   atk: 5,  interval: 0.95, speed: 0.088, gate: 2,  coin: 1,  armor: 0,    color: '#ffa25e', ranged: false },
@@ -1987,7 +2026,7 @@ const BALANCE = {
       tiers: [10, 30, 60, 100],
       perTier: { atkPct: 0.025, hpPct: 0.025, hastePct: 0.01, critPct: 0.01 }
     },
-    cores: { perWave: 0.35, per5: 10, per5Add: 1 },   // v2.6 星核下调：每击退 1 波 0.35 枚 + 每 10 波递增 1 枚（10 波≈5、20 波≈19、40 波≈78 枚，满树约需 10 局以上）
+    cores: { perWave: 0.20, per5: 10, per5Add: 0.4, capWave: 45 },   // v3.3 星核下调：每击退 1 波 0.20 枚 + 每 10 波递增 0.4 枚，结算波次超过 45 后不再多给；科技树总成本同步上调，满树约需 40~60 局
     branches: {
       war:  { name: '战备', glyph: '战', color: '#ffb36e', desc: '提高全体单位的基础作战数值' },
       luck: { name: '机运', glyph: '运', color: '#ffd36e', desc: '提高中奖率、品质与刷新机会' },
@@ -1996,46 +2035,46 @@ const BALANCE = {
     },
     tech: [
       /* —— 战备：直接并入 relicBonus —— */
-      { id: 'atk_up',   name: '淬火星刃', glyph: '刃', branch: 'war', max: 5, costs: [3, 5, 8, 12, 18], fx: { atkPct: 0.06 },
+      { id: 'atk_up',   name: '淬火星刃', glyph: '刃', branch: 'war', max: 5, costs: [4, 7, 12, 18, 28], fx: { atkPct: 0.06 },
         desc(lv) { return `所有我方单位攻击 +${pct(0.06)} / 级（当前 +${pct(0.06 * lv)}）。`; } },
-      { id: 'hp_up',    name: '玄星护甲', glyph: '甲', branch: 'war', max: 5, costs: [3, 5, 8, 12, 18], fx: { hpPct: 0.07 },
+      { id: 'hp_up',    name: '玄星护甲', glyph: '甲', branch: 'war', max: 5, costs: [4, 7, 12, 18, 28], fx: { hpPct: 0.07 },
         desc(lv) { return `所有我方单位生命上限 +${pct(0.07)} / 级（当前 +${pct(0.07 * lv)}）。`; } },
-      { id: 'haste_up', name: '疾星步',   glyph: '疾', branch: 'war', max: 4, costs: [4, 7, 11, 16], fx: { hastePct: 0.03 },
+      { id: 'haste_up', name: '疾星步',   glyph: '疾', branch: 'war', max: 4, costs: [5, 9, 15, 24], fx: { hastePct: 0.03 },
         desc(lv) { return `所有我方单位攻击速度 +${pct(0.03)} / 级（当前 +${pct(0.03 * lv)}）。`; } },
-      { id: 'crit_up',  name: '鹰瞳星标', glyph: '瞳', branch: 'war', max: 4, costs: [4, 7, 11, 16], fx: { critPct: 0.03 },
+      { id: 'crit_up',  name: '鹰瞳星标', glyph: '瞳', branch: 'war', max: 4, costs: [5, 9, 15, 24], fx: { critPct: 0.03 },
         desc(lv) { return `所有我方单位暴击率 +${pct(0.03)} / 级（当前 +${pct(0.03 * lv)}）。`; } },
-      { id: 'dr_up',    name: '不破星壁', glyph: '壁', branch: 'war', max: 4, costs: [4, 7, 11, 16], fx: { drPct: 0.03 },
+      { id: 'dr_up',    name: '不破星壁', glyph: '壁', branch: 'war', max: 4, costs: [5, 9, 15, 24], fx: { drPct: 0.03 },
         desc(lv) { return `所有我方单位受到的伤害降低 ${pct(0.03)} / 级（减伤上限同步提高，当前 +${pct(0.03 * lv)}）。`; } },
-      { id: 'leech_up', name: '星血契约', glyph: '血', branch: 'war', max: 3, costs: [5, 9, 14], fx: { lifesteal: 0.03, healOnHitPct: 0.004 },
+      { id: 'leech_up', name: '星血契约', glyph: '血', branch: 'war', max: 3, costs: [7, 12, 20], fx: { lifesteal: 0.03, healOnHitPct: 0.004 },
         desc(lv) { return `所有我方单位吸血 +${pct(0.03)} / 级，且每次命中额外回复最大生命 ${pct(0.004)} / 级（当前 +${pct(0.03 * lv)} 吸血、+${pct(0.004 * lv)} 命中回复）。`; } },
       /* —— 机运 —— */
-      { id: 'banner_up',  name: '星轨校准', glyph: '轨', branch: 'luck', max: 3, costs: [5, 9, 14], fx: { weightAdd: { banner: 2 } },
+      { id: 'banner_up',  name: '星轨校准', glyph: '轨', branch: 'luck', max: 3, costs: [7, 12, 20], fx: { weightAdd: { banner: 2 } },
         desc(lv) { return `转盘「战旗」权重 +2 / 级（当前 +${2 * lv}）：连线与中奖率同步提升。`; } },
-      { id: 'super_up',   name: '天命共鸣', glyph: '命', branch: 'luck', max: 4, costs: [6, 10, 15, 22], fx: { superChanceMul: 0.15 },
+      { id: 'super_up',   name: '天命共鸣', glyph: '命', branch: 'luck', max: 4, costs: [8, 14, 23, 36], fx: { superChanceMul: 0.15 },
         desc(lv) { return `「天降大奖」概率 +${pct(0.15)} / 级（乘算，当前 ×${(1 + 0.15 * lv).toFixed(2)}）。`; } },
-      { id: 'quality_up', name: '品质共鸣', glyph: '质', branch: 'luck', max: 3, costs: [6, 10, 16], fx: { qualityChance: 0.08 },
+      { id: 'quality_up', name: '品质共鸣', glyph: '质', branch: 'luck', max: 3, costs: [8, 14, 24], fx: { qualityChance: 0.08 },
         desc(lv) { return `每次召唤的新兵有 ${pct(0.08)} / 级 概率品质 +1（当前 ${pct(0.08 * lv)}，最高传说）。`; } },
-      { id: 'cost_down',  name: '命途折扣', glyph: '折', branch: 'luck', max: 3, costs: [5, 8, 12], fx: { spinCostPct: 0.05 },
+      { id: 'cost_down',  name: '命途折扣', glyph: '折', branch: 'luck', max: 3, costs: [7, 12, 20], fx: { spinCostPct: 0.05 },
         desc(lv) { return `每次旋转费用降低 ${pct(0.05)} / 级（当前 -${pct(0.05 * lv)}）。`; } },
-      { id: 'refresh_up', name: '观星镜',   glyph: '镜', branch: 'luck', max: 2, costs: [5, 9], fx: { relicRefreshFree: 1 },
+      { id: 'refresh_up', name: '观星镜',   glyph: '镜', branch: 'luck', max: 2, costs: [7, 14], fx: { relicRefreshFree: 1 },
         desc(lv) { return `每次圣物三选一的免费刷新次数 +1 / 级（当前 ${BALANCE.relics.refresh.free + lv} 次免费）。`; } },
       /* —— 后勤 —— */
-      { id: 'start_coin', name: '启程军饷', glyph: '饷', branch: 'logi', max: 4, costs: [3, 5, 8, 12], fx: { startCoinsAdd: 4 },
+      { id: 'start_coin', name: '启程军饷', glyph: '饷', branch: 'logi', max: 4, costs: [4, 7, 11, 18], fx: { startCoinsAdd: 4 },
         desc(lv) { return `每局开局额外获得 ${4 * lv} 军饷（下一局生效）。`; } },
-      { id: 'coin_up',   name: '战利星辉', glyph: '辉', branch: 'logi', max: 4, costs: [4, 7, 11, 16], fx: { coinPct: 0.10 },
+      { id: 'coin_up',   name: '战利星辉', glyph: '辉', branch: 'logi', max: 4, costs: [5, 9, 15, 24], fx: { coinPct: 0.10 },
         desc(lv) { return `击杀、守波与满溢转化的军饷收入 +${pct(0.10)} / 级（当前 +${pct(0.10 * lv)}）。`; } },
-      { id: 'xp_up',     name: '星髓汲取', glyph: '髓', branch: 'logi', max: 4, costs: [4, 7, 11, 16], fx: { xpPct: 0.10 },
+      { id: 'xp_up',     name: '星髓汲取', glyph: '髓', branch: 'logi', max: 4, costs: [5, 9, 15, 24], fx: { xpPct: 0.10 },
         desc(lv) { return `吞噬与满员经验池获得的经验 +${pct(0.10)} / 级（当前 +${pct(0.10 * lv)}）。`; } },
-      { id: 'pool_up',   name: '经验池扩容', glyph: '池', branch: 'logi', max: 3, costs: [4, 7, 11], fx: { xpPoolAdd: 150 },
+      { id: 'pool_up',   name: '经验池扩容', glyph: '池', branch: 'logi', max: 3, costs: [5, 9, 15], fx: { xpPoolAdd: 150 },
         desc(lv) { return `满员经验池容量 +150 / 级（当前 ${BALANCE.rules.xpPoolMax + 150 * lv}）。`; } },
-      { id: 'overflow_up', name: '满员转化', glyph: '转', branch: 'logi', max: 3, costs: [4, 7, 11], fx: { overflowXpPct: 0.15 },
+      { id: 'overflow_up', name: '满员转化', glyph: '转', branch: 'logi', max: 3, costs: [5, 9, 15], fx: { overflowXpPct: 0.15 },
         desc(lv) { return `满员时每名新兵转化为经验池的经验 +${pct(0.15)} / 级（当前 +${pct(0.15 * lv)}）。`; } },
-      { id: 'core_up',   name: '星核共鸣', glyph: '核', branch: 'logi', max: 4, costs: [6, 10, 15, 22], fx: { coreGainPct: 0.15 },
+      { id: 'core_up',   name: '星核共鸣', glyph: '核', branch: 'logi', max: 4, costs: [8, 14, 23, 36], fx: { coreGainPct: 0.15 },
         desc(lv) { return `无尽模式结算获得的星核 +${pct(0.15)} / 级（当前 +${pct(0.15 * lv)}）。`; } },
       /* —— 军势 —— */
-      { id: 'slot_up',   name: '增援席位', glyph: '席', branch: 'army', max: 2, costs: [15, 35], fx: { slotAdd: 1 },
+      { id: 'slot_up',   name: '增援席位', glyph: '席', branch: 'army', max: 2, costs: [20, 48], fx: { slotAdd: 1 },
         desc(lv) { return `战场上阵位 +1 / 级（基础 ${BALANCE.rules.baseSlots} → 当前 ${BALANCE.rules.baseSlots + lv}，最多 ${BALANCE.rules.maxSlots}）。`; } },
-      { id: 'roster_up', name: '扩建营帐', glyph: '帐', branch: 'army', max: 2, costs: [8, 16], fx: { rosterAdd: 4 },
+      { id: 'roster_up', name: '扩建营帐', glyph: '帐', branch: 'army', max: 2, costs: [10, 22], fx: { rosterAdd: 4 },
         desc(lv) { return `营帐待命名额 +4 / 级（基础 ${BALANCE.rules.rosterMax} → 当前 ${BALANCE.rules.rosterMax + 4 * lv}）。`; } }
     ]
   }
@@ -2135,6 +2174,103 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rand = (a, b) => a + Math.random() * (b - a);
 const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
 
+/* v3.3 战斗音效：WebAudio 即时合成，无外部音频资源；开关存本机，音量读 BALANCE.sfx.volume */
+const SFX = (() => {
+  const KEY = 'rollArmySoundV1';
+  const lastAt = {};
+  let ac = null, master = null, muted = false;
+  try { muted = typeof localStorage !== 'undefined' && localStorage.getItem(KEY) === '0'; } catch (e) {}
+  const readVol = () => clamp((BALANCE.sfx && BALANCE.sfx.volume) || 0.3, 0, 1);
+  function ensureCtx() {
+    if (ac) return ac;
+    const AC = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
+    if (!AC) return null;
+    ac = new AC();
+    master = ac.createGain();
+    master.gain.value = readVol();
+    master.connect(ac.destination);
+    return ac;
+  }
+  /* 合成单音：type 波形 / f0→f1 频率 / dur 秒 / vol 相对音量 / delay 延迟秒 */
+  function tone(type, f0, f1, dur, vol, delay = 0) {
+    const t0 = ac.currentTime + delay;
+    const osc = ac.createOscillator(), g = ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(Math.max(20, f0), t0);
+    if (f1 && f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0001, vol), t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); g.connect(master);
+    osc.start(t0); osc.stop(t0 + dur + 0.03);
+  }
+  /* 合成短噪声（打击 / 死亡 / 城门受击），按 lowpass 截止频率着色 */
+  function noise(dur, vol, delay = 0, freq = 1800) {
+    const len = Math.max(1, Math.floor(ac.sampleRate * dur));
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const flt = ac.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = freq;
+    const g = ac.createGain(); g.gain.value = vol;
+    src.connect(flt); flt.connect(g); g.connect(master);
+    src.start(ac.currentTime + delay);
+  }
+  const SOUNDS = {
+    spin() { for (let i = 0; i < 10; i++) tone('square', 420 + i * 34, 500 + i * 40, 0.05, 0.10, i * 0.07); },
+    miss() { tone('triangle', 300, 150, 0.26, 0.22); },
+    summon() { [440, 554, 659].forEach((f, i) => tone('square', f, f, 0.12, 0.14, i * 0.07)); },
+    super() { [392, 523, 659, 784, 1046].forEach((f, i) => tone('square', f, f, 0.18, 0.16, i * 0.08)); noise(0.5, 0.08, 0.1, 5200); },
+    hero() { [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => tone('square', f, f, 0.2, 0.15, i * 0.09)); },
+    hit() { noise(0.06, 0.13, 0, 2400); tone('square', 190, 120, 0.06, 0.08); },
+    crit() { noise(0.09, 0.18, 0, 3000); tone('square', 320, 180, 0.1, 0.13); },
+    enemyDie() { noise(0.14, 0.13, 0, 1200); tone('triangle', 240, 90, 0.16, 0.12); },
+    bossDie() { noise(0.6, 0.24, 0, 700); tone('sawtooth', 160, 40, 0.7, 0.2); tone('triangle', 440, 220, 0.4, 0.12, 0.1); },
+    bossRoar() { tone('sawtooth', 90, 55, 0.6, 0.22); noise(0.5, 0.12, 0.05, 420); },
+    unitDie() { tone('sawtooth', 260, 70, 0.32, 0.2); noise(0.18, 0.1, 0, 900); },
+    gateHit() { noise(0.22, 0.24, 0, 500); tone('square', 120, 55, 0.26, 0.2); },
+    waveStart() { tone('triangle', 262, 392, 0.18, 0.16); tone('triangle', 392, 523, 0.22, 0.16, 0.13); },
+    waveClear() { [523, 659, 784].forEach((f, i) => tone('triangle', f, f, 0.15, 0.15, i * 0.08)); },
+    win() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone('square', f, f, 0.22, 0.16, i * 0.11)); },
+    lose() { [392, 330, 262, 196].forEach((f, i) => tone('sawtooth', f, f * 0.9, 0.26, 0.15, i * 0.14)); },
+    devour() { tone('triangle', 220, 520, 0.18, 0.18); noise(0.12, 0.08, 0.02, 1400); },
+    deploy() { tone('square', 330, 495, 0.09, 0.12); noise(0.05, 0.08, 0, 1800); },
+    move() { tone('triangle', 380, 300, 0.09, 0.12); },
+    relic() { [659, 880, 1175].forEach((f, i) => tone('triangle', f, f, 0.16, 0.14, i * 0.07)); },
+    click() { tone('square', 520, 520, 0.04, 0.08); }
+  };
+  /* 播放指定音效；同类音效 35ms 节流（受击 / 击杀 85ms，避免群战时声道过密） */
+  function play(kind) {
+    if (muted || simMode) return;
+    if (!ensureCtx()) return;
+    if (ac.state === 'suspended') { ac.resume().catch(() => {}); return; }
+    const now = Date.now();
+    if (now - (lastAt[kind] || 0) < (kind === 'hit' || kind === 'enemyDie' ? 85 : 35)) return;
+    lastAt[kind] = now;
+    const fn = SOUNDS[kind];
+    if (fn) { try { fn(); } catch (e) {} }
+  }
+  function unlock() {
+    if (muted || simMode) return;
+    const c = ensureCtx();
+    if (c && c.state === 'suspended') c.resume().catch(() => {});
+  }
+  function syncUI() {
+    const btn = els.btnSound || (typeof document !== 'undefined' ? document.getElementById('btnSound') : null);
+    if (!btn) return;
+    btn.textContent = muted ? '音效：关' : '音效：开';
+    btn.classList.toggle('off', muted);
+    btn.setAttribute('aria-pressed', String(!muted));
+  }
+  function toggle() {
+    muted = !muted;
+    try { if (typeof localStorage !== 'undefined') localStorage.setItem(KEY, muted ? '0' : '1'); } catch (e) {}
+    if (!muted) { unlock(); play('click'); }
+    syncUI();
+  }
+  return { play, unlock, toggle, syncUI, get muted() { return muted; } };
+})();
+
 function icon(iconId, cls = 'icon') {
   return `<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true"><use href="#sym-${iconId}"></use></svg>`;
 }
@@ -2143,7 +2279,7 @@ function icon(iconId, cls = 'icon') {
    fx 中的数值字段按加法叠加，weightAdd 按转盘图案累加；结果缓存在 state.relicBonus，
    由 recalcUnit / performAttack / damageUnit / weightedSymbol / rollSpinGrid / summonHits / spinCost / fodderXp 读取 */
 const RELIC_SUM_KEYS = ['atkPct', 'hpPct', 'hastePct', 'critPct', 'drPct', 'lifesteal', 'healOnHitPct', 'xpPct', 'missRefundBonus', 'spinCostPct', 'coinPct', 'luckChance', 'luckCells', 'qualityBonus', 'qualityChance', 'superChanceMul', 'overflowXpPct',
-  /* v3.0 新增圣物字段 */ 'lineCoins', 'startFate', 'dmgPct', 'reviveHpPct', 'bigDmgPct', 'engPct', 'devourCoin'];
+  /* v3.0 新增圣物字段 */ 'lineCoins', 'startFate', 'dmgPct', 'bigDmgPct', 'engPct', 'devourCoin'];
 function emptyRelicBonus() {
   const b = { weightAdd: {} };
   for (const k of RELIC_SUM_KEYS) b[k] = 0;
@@ -2175,6 +2311,12 @@ function relicDesc(def) {
 }
 function relicBonus() { return (state && state.relicBonus) || EMPTY_RELIC_BONUS; }
 function relicGlyph(def) { return `<i>${def.glyph}</i>`; }
+/* v3.2：圣物/科技可无限叠层后的收益递减口径（unitStats / damageUnit / performAttack 共用，保证展示与结算一致）
+   减伤：v/(1+v)（0.1→9.1%、0.3→23.1%、0.6→37.5%），总上限封死 85%；命中回血：单次不超过最大生命 4%；吸血：圣物部分按 v/(1+4v) 递减 */
+function effDrPctOf(rb) { const v = (rb && rb.drPct) || 0; return v / (1 + v); }
+function drCapOf(rb) { return Math.min(0.85, BALANCE.combat.drCap + effDrPctOf(rb)); }
+function effLifestealOf(rb) { const v = (rb && rb.lifesteal) || 0; return v / (1 + v * 4); }
+function effHealOnHitPctOf(rb) { const v = (rb && rb.healOnHitPct) || 0; return Math.min(0.04, v / (1 + v * 5)); }
 
 /* ============================================================
    2.4 META: 账号存档 / 星核 / 科技树（v2.5 局外成长）
@@ -2345,11 +2487,13 @@ function buyTech(id) {
   toast(`科技「${def.name}」升至 Lv.${lv + 1}`, 'good', 2000);
   return true;
 }
-/* 无尽模式结算星核：Σ_{w=1..cleared} (perWave + floor(w / per5) * per5Add)，再乘 (1 + 星核共鸣) */
+/* 无尽模式结算星核：Σ_{w=1..min(cleared,capWave)} (perWave + floor(w / per5) * per5Add)，再乘 (1 + 星核共鸣)
+   v3.3：单局星核设置 capWave 上限，避免高波次一局刷满科技树 */
 function computeEndlessCores(cleared) {
   const c = META.cores;
+  const maxWave = Math.max(0, Math.min(cleared | 0, c.capWave || cleared));
   let sum = 0;
-  for (let w = 1; w <= Math.max(0, cleared | 0); w++) sum += c.perWave + Math.floor(w / c.per5) * c.per5Add;
+  for (let w = 1; w <= maxWave; w++) sum += c.perWave + Math.floor(w / c.per5) * c.per5Add;
   const ex = techExtra();
   const raw = sum * (1 + (ex.coreGainPct || 0));
   return cleared > 0 ? Math.max(1, Math.round(raw)) : 0;
@@ -2909,10 +3053,10 @@ function unitStats(u) {
   const critDmgSkill = sk.critDmg || 0;
   const critDmgOverflow = u.critDmgOverflow || 0;
   const critDmg = BALANCE.combat.baseCritMult + critDmgSkill + critDmgOverflow;
-  const drCap = BALANCE.combat.drCap + rb.drPct;
-  const dr = Math.min(drCap, (sk.dr ? sk.dr[aw] : 0) + engValue(u, 'fortify') + rb.drPct);
-  const lifesteal = engValue(u, 'blood') + rb.lifesteal;
-  const healOnHit = u.maxHp * (rb.healOnHitPct || 0);
+  const drCap = drCapOf(rb);
+  const dr = Math.min(drCap, (sk.dr ? sk.dr[aw] : 0) + engValue(u, 'fortify') + effDrPctOf(rb));
+  const lifesteal = engValue(u, 'blood') + effLifestealOf(rb);
+  const healOnHit = u.maxHp * effHealOnHitPctOf(rb);
   const pierce = engValue(u, 'pierce');
   const atkSpeed = 1 / u.interval;
   return {
@@ -3100,6 +3244,7 @@ function applyRelic(id, opts = {}) {
     updateHud();
     renderRelicStrip();
     if (!opts.silent) {
+      SFX.play('relic');
       const rar = relicRarity(def).name;
       queueRelicBanner(def, rar);
       if (beforeLv > 0) toast(`圣物升级「${def.name}」Lv.${beforeLv} → Lv.${beforeLv + 1} · ${relicDesc(def)}`, 'epic', 3200);
@@ -3133,9 +3278,17 @@ function recalcUnit(u) {
   const oldMax = u.maxHp || 0;
   const qty = BALANCE.quality.mult;
   const qm = qty[clamp(u.quality, 0, qty.length - 1)];
+  /* v3.3 英雄星命突破：Lv.21 起每 5 级 hp/atk ×1.10，最多 4 层（只作用于超级英雄，普通兵 Lv.12 封顶不受影响） */
+  let ascend = 1;
+  const ha = g.heroAscend;
+  if (u.hero && ha && u.level >= ha.startLevel) {
+    const tiers = Math.floor((u.level - ha.startLevel) / ha.every) + 1;
+    ascend = Math.pow(ha.mult, Math.min(ha.maxTiers || Infinity, tiers));
+  }
   const core = (1 + g.star.per * (u.star - 1))
     * (u.level >= g.promote.level ? g.promote.mult : 1)
-    * (u.level >= g.awaken.level ? g.awaken.mult : 1);
+    * (u.level >= g.awaken.level ? g.awaken.mult : 1)
+    * ascend;
   /* v2.5：英雄转职分支会改变成长系数与基础倍率（单切偏攻击/暴击、群攻均衡、坦克偏生命/减伤） */
   const hpPath = heroPathDef(u);
   const lvHp = hpPath ? hpPath.growth.hp : g.level.hp;
@@ -3312,23 +3465,17 @@ function deployedCount() {
   for (const u of state.units) if (u.deployed !== null) n++;
   return n;
 }
-/* 每波结束 / 下一波开始时的重整（v3.0 战损）：
-   mode='full'   全员回满并归队（旧口径）；
-   mode='injury' 存活单位回满；本波阵亡单位回营后以 72% + 圣物 reviveHpPct 的生命归队；
-   mode='keep'   只把阵亡单位重新编入（不改变生命值），开战时保留上一阶段战损 */
+/* 每波结束 / 下一波开始时的重整（v3.3）：阵亡不再带战损，所有单位满状态归队
+   （保留 mode 参数兼容旧调用：'keep' 也只补归队，不再降低生命） */
 function restoreLegion(mode = 'full') {
   if (!state) return 0;
-  const rb = relicBonus();
-  const reviveRatio = clamp((BALANCE.rules.injuryRatio || 0.72) + (rb.reviveHpPct || 0), 0.3, 0.95);
   let revived = 0;
   for (const u of state.units) {
     const wasFallen = !!u.fallen;
     const oldSlot = u.fallenSlot;
     u.fallen = false;
     u.fallenSlot = null;
-    if (mode === 'full') u.hp = u.maxHp;
-    else if (mode === 'injury') u.hp = wasFallen ? Math.max(1, Math.round(u.maxHp * reviveRatio)) : u.maxHp;
-    else if (wasFallen && u.hp <= 0) u.hp = Math.max(1, Math.round(u.maxHp * reviveRatio));
+    u.hp = u.maxHp;
     if (wasFallen) {
       revived++;
       const taken = oldSlot !== null && oldSlot !== undefined && state.units.some(x => x.id !== u.id && x.deployed === oldSlot);
@@ -3524,6 +3671,10 @@ function renderDetail() {
   const pathDef = heroPathDef(u);
   const pathLv = (ARCH.hero && ARCH.hero.pathLevel) || 13;
   const canPickPath = !!u.hero && !u.path && u.level >= pathLv;
+  /* v3.3 星命突破层数（仅用于档案标签展示，与 recalcUnit 同口径；maxTiers 封顶） */
+  const ascCfg = BALANCE.growth.heroAscend;
+  const ascMax = ascCfg && ascCfg.maxTiers ? ascCfg.maxTiers : Infinity;
+  const ascTiers = (u.hero && ascCfg && u.level >= ascCfg.startLevel) ? Math.min(ascMax, Math.floor((u.level - ascCfg.startLevel) / ascCfg.every) + 1) : 0;
   const cap = levelCapOf(u);
   const maxed = u.level >= cap;
   const xpPct = maxed ? 100 : clamp(u.xp / xpNeed(u.level), 0, 1) * 100;
@@ -3545,8 +3696,8 @@ function renderDetail() {
           <span class="q-pill">${q.name}</span>
           <span class="detail-stars">${starStr(u.star)}</span>
           <span>${a.roleLong}</span>
-          <span>· ${u.fallen ? '阵亡休整中 · 下一波以战损生命归队' : (u.deployed !== null ? SLOTS[u.deployed].label + '上阵' : '待命中')}</span>
-          ${u.hero ? `<span class="hero-tag">${pathDef ? `${pathDef.role} · ${pathDef.tagline}` : `英雄 · 等级无上限${u.heroInherited ? '' : ' · 首次吞噬继承等级'}${u.level >= pathLv ? ' · 已达转职等级' : ` · Lv.${pathLv} 转职`}`}</span>` : ''}
+          <span>· ${u.fallen ? '阵亡休整中 · 下一波满状态归队' : (u.deployed !== null ? SLOTS[u.deployed].label + '上阵' : '待命中')}</span>
+          ${u.hero ? `<span class="hero-tag">${pathDef ? `${pathDef.role} · ${pathDef.tagline}` : `英雄 · 等级无上限${u.heroInherited ? '' : ' · 首次吞噬继承等级'}${u.level >= pathLv ? ' · 已达转职等级' : ` · Lv.${pathLv} 转职`}`}${ascTiers ? ` · 星命突破 ×${ascTiers}${ascMax < Infinity ? '/' + ascMax : ''}` : ''}</span>` : ''}
         </div>
         ${pathDef ? `<div class="path-note">${pathDef.growthNote}</div>` : ''}
         <div class="xp-row">
@@ -3564,9 +3715,9 @@ function renderDetail() {
       <div class="stat-box" title="射程 = 基础射程（格）；选取目标时额外 +${BALANCE.combat.targetRangeBonus} 格"><span>射程</span><b>${(u.range * 10).toFixed(1)}<small>格</small></b></div>
       <div class="stat-box" title="暴击率 = min(成长上限 ${pct(BALANCE.growth.crit.cap)}, 基础 + 等级 + 星级 + 觉醒) + 圣物/科技暴击；总上限 ${pct(BALANCE.growth.crit.max)}，超出部分按 ${BALANCE.growth.crit.overflowToCritDmg}:1 转为暴击伤害"><span>暴击率</span><b>${Math.round(stt.crit * 100)}<small>%</small></b>${stt.critOverflow > 0.0005 ? `<em class="st-note">溢出 +${(stt.critOverflow * 100).toFixed(1)}% → 爆伤</em>` : ''}</div>
       <div class="stat-box" title="暴击伤害 = 基础 ${pct(BALANCE.combat.baseCritMult)} + 职业/分支爆伤加成 ${pct(stt.critDmgSkill)} + 溢出暴击转化 ${pct(stt.critDmgOverflow)}"><span>暴击伤害</span><b>${Math.round(stt.critDmgPct)}<small>%</small></b>${stt.critDmgOverflow > 0.0005 ? `<em class="st-note">含溢出 +${(stt.critDmgOverflow * 100).toFixed(1)}%</em>` : ''}</div>
-      <div class="stat-box" title="减伤率 = min(上限 ${pct(BALANCE.combat.drCap)} + 圣物/科技减伤, 职业减伤 + 铁壁刻印 + 圣物/科技减伤)"><span>减伤率</span><b>${Math.round(stt.dr * 100)}<small>%</small></b>${stt.dr >= stt.drCap - 1e-9 ? `<em class="st-note">已达上限</em>` : ''}</div>
-      <div class="stat-box" title="吸血 = 嗜血刻印 + 血宴之杯（按造成伤害的百分比回复生命）"><span>吸血</span><b>${(stt.lifesteal * 100).toFixed(1)}<small>%</small></b></div>
-      <div class="stat-box" title="命中回血 = 血宴之杯（每次命中额外回复自身最大生命的 ${pct(relicBonus().healOnHitPct)}）"><span>命中回血</span><b>${Math.round(stt.healOnHit)}<small>/次</small></b></div>
+      <div class="stat-box" title="减伤率 = min(上限 ${pct(stt.drCap)}, 职业减伤 + 铁壁刻印 + 递减后的圣物/科技减伤 + 军阵减伤；圣物/科技减伤按 v/(1+v) 递减且总上限 85%)"><span>减伤率</span><b>${Math.round(stt.dr * 100)}<small>%</small></b>${stt.dr >= stt.drCap - 1e-9 ? `<em class="st-note">已达上限</em>` : ''}</div>
+      <div class="stat-box" title="吸血 = 嗜血刻印 + 血宴之杯（按造成伤害百分比回复生命；圣物吸血按 v/(1+4v) 递减）"><span>吸血</span><b>${(stt.lifesteal * 100).toFixed(1)}<small>%</small></b></div>
+      <div class="stat-box" title="命中回血 = 血宴之杯（每次命中额外回复自身最大生命 ${pct(effHealOnHitPctOf(relicBonus()))}，单次上限 4%，叠层收益递减）"><span>命中回血</span><b>${Math.round(stt.healOnHit)}<small>/次</small></b></div>
       <div class="stat-box" title="破甲 = 破甲刻印（造成的所有伤害提高的百分比）"><span>破甲</span><b>${(stt.pierce * 100).toFixed(1)}<small>%</small></b></div>
       <div class="stat-box" title="战力（用于排序与展示）"><span>战力</span><b style="color:var(--qc)">${u.power}</b></div>
     </div>
@@ -3575,7 +3726,7 @@ function renderDetail() {
       ${engHtml}
     </div>
     <div class="detail-actions">
-      <button type="button" class="btn btn-ghost" data-action="toggle-deploy" title="点击战场空位可指定站位"${u.fallen ? ' disabled' : ''}>${u.fallen ? '阵亡 · 下波战损归队' : (u.deployed !== null ? '撤回休整' : '部署上阵')}</button>
+      <button type="button" class="btn btn-ghost" data-action="toggle-deploy" title="点击战场空位可指定站位"${u.fallen ? ' disabled' : ''}>${u.fallen ? '阵亡 · 下波满状态归队' : (u.deployed !== null ? '撤回休整' : '部署上阵')}</button>
       ${canPickPath
         ? `<button type="button" class="btn btn-path" data-action="open-hero-path" title="Lv.${pathLv} 星命转职：选择单切 / 群攻 / 坦克分支">星命转职</button>`
         : `<button type="button" class="btn btn-gold" data-action="open-devour" ${maxed ? 'disabled' : ''}>${maxed ? '已满级' : '吞噬献祭'}</button>`}
@@ -4340,7 +4491,7 @@ function renderDevourModal() {
         ${main.hero ? `<div class="dm-hero"><b>超级英雄</b> · 等级无上限${main.heroInherited ? ' · 首次吞噬继承已使用' : ' · <b>首次吞噬将完整继承祭品等级</b>（达到 Lv.5 自动转职、Lv.6 自动觉醒；多选时自动优先继承等级最高的祭品）'}</div>` : ''}
       </div>
     </div>
-    <div class="fodder-head"><b>选择祭品（仅待命单位 · 可多选）</b><span>${fodders.length} 名可选 · 按战力从低到高排列${fielded ? ` · 已上阵 ${fielded} 人不在列表中` : ''}</span></div>
+    <div class="fodder-head"><b>选择祭品（仅待命单位 · 可多选）</b><span>${fodders.length} 名可选 · 按战力从低到高排列${fielded ? ` · 已上阵 ${fielded} 人不在列表中` : ''}</span>${fodders.length ? `<div class="fodder-tools"><button type="button" class="btn btn-ghost" data-action="fodder-select-all">全选</button><button type="button" class="btn btn-ghost" data-action="fodder-clear-all">清空</button></div>` : ''}</div>
     ${fodders.length ? `<div class="fodder-grid">${cards}</div>` : `<div class="no-fodder">待命的营帐里没有可献祭的单位。<br>上阵单位不会出现在这里——如需献祭，请先把他撤回待命。</div>`}
     <div class="modal-foot">
       <div class="devour-preview" id="devourPreview">可多选祭品（再次点击可取消）。被献祭的单位会永久离开军团。</div>
@@ -4365,16 +4516,16 @@ function renderHelpModal() {
     <div class="help-grid">
       <div class="help-item"><b><i>1</i>旋转转盘</b><p>点击<em>拉杆</em>或下方按钮旋转 3×3 转盘。每次旋转消耗金币，费用随累计旋转次数<em>逐次递增</em>（每 ${BALANCE.spin.cost.every} 次额外 +${BALANCE.spin.cost.bonus}）；盘面横、竖、斜共 8 条连线，3 枚相同图案即可召唤对应单位。</p></div>
       <div class="help-item"><b><i>2</i>战旗与连线</b><p><em>战旗</em>仅作<em>万能图案</em>，自己<em>不会成线</em>：每条连线最多 2 面战旗，由剩下的 1 个非战旗图案决定召唤的兵种（2 面战旗 + 1 枚决斗者 = 决斗者；3 面战旗不成线）。每多命中 1 条连线，本次新兵<em>品质 +${BALANCE.spin.qualityPerExtraLine}</em>（凡品→精良→稀有→史诗→传说，封顶传说）。九格图案<em>完全一致</em>（含战旗）还会触发超级大奖，详见第 9 条。</p></div>
-      <div class="help-item"><b><i>3</i>布阵防守</b><p>每击退一波后进入<em>整备阶段</em>：不会自动开战，可从容旋转、吞噬与调整站位，准备好后点击战场右上角的「<em>下一波</em>」才会迎战下一波（开局布防阶段会在 ${BALANCE.rules.prepTime} 秒后自动开启第 1 波，也可点「立即开战」提前开始）。新兵会自动补位上阵，战场基础上阵 ${BALANCE.rules.baseSlots} 人（科技树「增援席位」可扩至 ${BALANCE.rules.maxSlots} 人）；<em>上阵单位不占营帐格子</em>，营帐可待命 ${ROSTER_MAX} 人（科技树可扩建）。<em>阵亡不会损失单位</em>：倒下的单位回营休整，下一波开始时以<em>${pct(BALANCE.rules.injuryRatio)} 战损生命</em>自动归队（存活者回满）；整波无人阵亡还会额外获得<em>无损守波</em>军饷与天命值。战场与营帐都满员时，新兵会转化为<em>经验池</em>（见第 4 条）。战场分<em>上/中/下三路站位</em>：站位只决定远近与受击顺序，敌人<em>不会</em>因为某一路没有近战就直冲营地——他们会锁定离自己<em>最近</em>的存活上阵单位并逼近攻击；只有当场上上阵单位<em>全部阵亡</em>后，敌人才会推进攻击营地。我方单位<em>没有纵向射界限制</em>，射程内的敌人均可攻击（远程/英雄优先攻击最接近营地的敌人）。上阵同定位单位达 2 / 4 人自动激活<em>军阵羁绊</em>（铁壁阵/箭雨阵/锋矢阵）。点击军团卡查看属性与技能，可<em>撤回 / 部署</em>，也可点击战场空位指定站位。详情面板会显示叠加后的<em>最终数值</em>：攻击、生命上限、攻速、攻击间隔、射程、暴击率、暴击伤害、减伤率、吸血、命中回血、破甲与战力（自身成长、圣物、刻印、局外科技全部计入）。</p></div>
+      <div class="help-item"><b><i>3</i>布阵防守</b><p>每击退一波后进入<em>整备阶段</em>：不会自动开战，可从容旋转、吞噬与调整站位，准备好后点击战场右上角的「<em>下一波</em>」才会迎战下一波（开局布防阶段会在 ${BALANCE.rules.prepTime} 秒后自动开启第 1 波，也可点「立即开战」提前开始）。新兵会自动补位上阵，战场基础上阵 ${BALANCE.rules.baseSlots} 人（科技树「增援席位」可扩至 ${BALANCE.rules.maxSlots} 人）；<em>上阵单位不占营帐格子</em>，营帐可待命 ${ROSTER_MAX} 人（科技树可扩建）。<em>阵亡不会损失单位</em>：倒下的单位回营休整，下一波开始时以<em>满状态</em>自动归队（存活者回满）；整波无人阵亡还会额外获得<em>无损守波</em>军饷与天命值。战场与营帐都满员时，新兵会转化为<em>经验池</em>（见第 4 条）。战场分<em>上/中/下三路站位</em>：站位只决定远近与受击顺序，敌人<em>不会</em>因为某一路没有近战就直冲营地——他们会锁定离自己<em>最近</em>的存活上阵单位并逼近攻击；只有当场上上阵单位<em>全部阵亡</em>后，敌人才会推进攻击营地。我方单位<em>没有纵向射界限制</em>，射程内的敌人均可攻击（远程/英雄优先攻击最接近营地的敌人）。上阵同定位单位达 2 / 4 人自动激活<em>军阵羁绊</em>（铁壁阵/箭雨阵/锋矢阵）。点击军团卡查看属性与技能，可<em>撤回 / 部署</em>，也可点击战场空位指定站位，或<em>直接拖动战场上已上阵单位与另一单位交换位置</em>。详情面板会显示叠加后的<em>最终数值</em>：攻击、生命上限、攻速、攻击间隔、射程、暴击率、暴击伤害、减伤率、吸血、命中回血、破甲与战力（自身成长、圣物、刻印、局外科技全部计入）。</p></div>
       <div class="help-item"><b><i>4</i>吞噬养成</b><p>只能把<em>待命</em>营帐里的弱单位献祭给主力（<em>上阵单位不会出现在祭品列表里</em>，需要时先撤回待命）。祭品<em>支持多选</em>：勾选多名待命单位一次性连续吞噬（再点一次取消）。祭品等级越高给的经验越多：除基础经验外还有<em>高等级补偿</em>（随等级平方增长，同品质 Lv.12 祭品经验约为 Lv.1 的 25 倍）。<em>满员经验池</em>：军团满员时新兵会转为经验存入池中（上限 ${BALANCE.rules.xpPoolMax}，科技树可扩容），在吞噬弹窗里可点「注入经验池」把池内经验一并喂给主力。吞噬后获得经验，并<em>继承刻印</em>或与相同刻印共鸣升级（普通兵种 ${MAX_ENGRAVINGS} 个刻印槽，<em>超级英雄 ${ARCH.hero.maxEngravings} 个</em>可自由组合）。Lv.${G.starAt.join(' / ')} <em>升星</em>，Lv.${G.promote.level} <em>转职</em>，Lv.${G.awaken.level} <em>觉醒</em>并大幅强化。</p></div>
       <div class="help-item"><b><i>5</i>风险取舍</b><p>稳定积累可细水长流；追求多线共鸣能一次得到高品质新兵，但每次空线只返还 ${BALANCE.spin.missRefund} 金币补贴，下一次旋转费用仍会上涨。金币不足时先顶住当前波次，用击杀与守波军饷继续转动。</p></div>
-      <div class="help-item"><b><i>6</i>胜负判定</b><p><em>标准模式</em>共 ${WAVES.length} 波黑潮，第 ${WAVES.length} 波由「黑潮领主」压阵：营地耐久归零即战败，击退第 ${WAVES.length} 波即<em>守城大捷</em>。随时可按<em>空格</em>暂停思考，或切换 ×1 / ×2 速度。</p></div>
+      <div class="help-item"><b><i>6</i>胜负判定</b><p><em>标准模式</em>共 ${WAVES.length} 波黑潮，第 ${WAVES.length} 波由「黑潮领主」压阵：营地耐久归零即战败，击退第 ${WAVES.length} 波即<em>守城大捷</em>。随时可按<em>空格</em>暂停思考，或切换 ×1 / ×2 速度。顶部「音效」按钮可开关战斗音效（开关保存在本机）。</p></div>
       <div class="help-item"><b><i>7</i>圣物三选一</b><p>标准模式在击退第 <em>${(D.normal || []).join('、')} 波</em>后各选 1 件圣物（共 ${(D.normal || []).length} 件）；无尽模式${endlessRule}。每次三选一可消耗军饷<em>刷新</em>（前 ${BALANCE.relics.refresh.free} 次免费，之后每次 ${BALANCE.relics.refresh.base} 军饷起逐次 +${BALANCE.relics.refresh.step}）。圣物带<em>军团 / 机运 / 献祭</em>三大流派标签：三选一时每拥有 1 件同流派圣物，同流派圣物出现权重提高（越选越成型）。<em>战斗类圣物可重复选择升级</em>（效果逐级叠加；部分新增圣物设有等级上限，以卡片标注为准），机运类与成长类圣物唯一。战斗类提高攻击、生命、攻速、暴击、减伤、吸血与最终伤害；机运类提高天命值、军饷、连线与品质；献祭类提高吞噬经验与刻印效果。</p></div>
-      <div class="help-item"><b><i>8</i>无尽模式与星核</b><p>在顶部「标准 / 无尽」切换。无尽模式第 ${WAVES.length + 1} 波起由潮汐不断续写波次，每 <em>${E.bossEvery} 波</em>领主压阵；敌人生命/攻击按复利持续增长，但出怪数量<em>封顶 ${E.maxSpawns} 只</em>（不再无限堆怪，改走「更少更硬」路线），击杀、守波军饷与圣物奖励同步提升。无尽结算时按击退波次发放局外货币<em>星核</em>（每波 ${BALANCE.meta.cores.perWave} 枚、每 ${BALANCE.meta.cores.per5} 波递增），可在<em>科技树</em>消费。</p></div>
+      <div class="help-item"><b><i>8</i>无尽模式与星核</b><p>在顶部「标准 / 无尽」切换。无尽模式第 ${WAVES.length + 1} 波起由潮汐不断续写波次，每 <em>${E.bossEvery} 波</em>领主压阵；敌人生命/攻击按<em>二次多项式</em>平滑增长（不再复利），但出怪数量<em>封顶 ${E.maxSpawns} 只</em>（不再无限堆怪，改走「更少更硬」路线），击杀、守波军饷与圣物奖励同步提升。无尽结算时按击退波次发放局外货币<em>星核</em>（每波 ${BALANCE.meta.cores.perWave} 枚、每 ${BALANCE.meta.cores.per5} 波递增 ${BALANCE.meta.cores.per5Add}；单局最多结算 ${BALANCE.meta.cores.capWave} 波，高波次不会一局点满科技树），可在<em>科技树</em>消费。</p></div>
       <div class="help-item wide"><b><i>9</i>超级大奖与超级英雄</b><p>九格图案<em>完全一致</em>（<em>战旗可化作任意图案</em>，九格全为战旗同样视为一致）即触发<em>超级大奖</em>；每次旋转另有约 <em>${(baseSuperRate() * 100).toFixed(1)}%</em> 概率直接「天降大奖」九格归一（约 ${Math.round(1 / baseSuperRate())} 抽一次；「贤者之灯」与科技树「天命共鸣」可提高）；每次旋转还会累计 1 点<em>天命值</em>（账号跨局保存，转盘下方显示进度），满 ${BALANCE.spin.superPity} 点时当次旋转<em>必定触发</em>天降大奖，自然或保底触发后清零。触发后：原有的连线召唤<em>照常结算</em>（九格一致会命中全部 8 条连线，至少征召 8 名新兵；九格全战旗时不再成线，只发放英雄），并<em>额外</em>获得一名神话品质的<em>超级英雄</em>（即使军团全满也照常发放，可临时超出营帐上限）。英雄各项基础数值高于任一传说兵种、<em>等级无上限</em>、可自由组合 ${ARCH.hero.maxEngravings} 个刻印；其<em>第一次吞噬</em>会完整继承祭品的兵种等级（达到 Lv.${G.promote.level} 自动转职、Lv.${G.awaken.level} 自动觉醒）。英雄达到 <em>Lv.${ARCH.hero.pathLevel}</em> 可选择星命转职分支：<em>单切型</em>「${ARCH.hero.paths.blade.name}」（单体爆发：星刃附加自身攻击 ${pct(ARCH.hero.paths.blade.skill.executeMult[1])} 的真实伤害处决，无视护甲，专杀高护甲领主/精英；伤害随自身攻击成长，不随敌人血量膨胀）、<em>群攻型</em>「${ARCH.hero.paths.aoe.name}」（大范围星陨清场）、<em>坦克型</em>「${ARCH.hero.paths.tank.name}」（超高生命与减伤：震击附加自身最大生命 ${pct(ARCH.hero.paths.tank.skill.hpScale[1])} 的伤害，越肉越痛），成长系数与技能随分支改变。另外攻速存在上限（${(1 / BALANCE.growth.haste.minInterval).toFixed(2)} 次/秒），触顶后溢出的攻速会按比例<em>转化为攻击力</em>；暴击率总上限 ${pct(BALANCE.growth.crit.max)}，溢出的暴击率会按 ${BALANCE.growth.crit.overflowToCritDmg}:1 <em>转化为暴击伤害</em>（基础爆伤 ${pct(BALANCE.combat.baseCritMult)}，职业/分支加成写作「暴击伤害提升 X%」）。</p></div>
       <div class="help-item wide"><b><i>10</i>账号存档与科技树</b><p>首次进入时输入<em>任意账号 ID</em> 即可创建/读取本地存档（同一 ID 在同一浏览器内自动续档）；顶部「账号」可随时切换或<em>跨设备迁移</em>：旧设备点「导出并复制存档码」，新设备点「导入存档码」一键恢复（无需服务器，存档码包含账号全部数据与进行中的检查点）。无尽模式结算获得<em>星核</em>，点击顶部「科技树」消耗星核点亮节点：<em>战备</em>（攻击/生命/攻速/暴击/减伤/吸血）、<em>机运</em>（战旗权重/天降大奖/品质概率/旋转折扣/免费刷新）、<em>后勤</em>（起始军饷/军饷与经验加成/经验池扩容与转化/星核加成）、<em>军势</em>（上阵位 +1~2、营帐 +4~8）。<em>继续游戏</em>：整备阶段会自动把当前这局写入账号存档，关闭页面后下次打开同一账号会自动接着上次打（战斗中的波次会从该波开始前重新打）。</p></div>
       <div class="help-item wide"><b><i>11</i>托管：自动摇奖、自动吞噬与自动迎战</b><p>在营帐标题下方点击「<em>托管</em>」开启：系统会自动把所有<em>待命</em>的<em>非英雄</em>单位喂给「自动吞噬目标」指定的角色（经验池也会自动注入），军饷足够时自动旋转转盘；上阵单位不会被吞、<em>英雄永远不会被自动吞噬</em>。整备/布防阶段在没有可吞祭品、没有军饷可摇且转盘停稳后，等待约 ${BALANCE.auto.nextWaveDelay} 秒会<em>自动迎战下一波</em>（开局布防阶段即自动开启第 1 波）。<em>摇到超级大奖会立即暂停托管</em>，把新英雄留给你手动分配（暂停后也不会自动开战）。目标普通兵种满级时会自动改为喂给战力最高的英雄；弹窗（圣物三选一 / 星命转职 / 吞噬 / 科技树）期间托管制止动作，关闭后继续——弹窗打开时右下角会浮出一个「<em>托管</em>」开关，随时可开关而不会被弹窗挡住。</p></div>
-      <div class="help-item wide"><b><i>12</i>星愿、图鉴与波次变数（v3.0）</b><p><em>每局星愿</em>：开局随机抽 3 条目标（如双线共鸣 / 吞噬 5 次 / 无损守波 2 次 / 旋转 18 次等），达成即刻获得<em>星命碎片</em>。碎片可在顶部<em>图鉴</em>中兑换「星命祈愿」（${BALANCE.meta.fragments.heroCost} 碎片 → 本局立即获得一名超级英雄）；图鉴同时展示各兵种<em>熟练度</em>：征召 +1、吞噬 +3，累计 ${BALANCE.meta.codex.tiers.join(' / ')} 解锁四档永久小幅加成（仅对该兵种生效）。<em>波次词缀</em>：从第 2 波起每波随机 1 条（疾风/重甲/狂怒/坚壁/兽群），强化敌人并提高守波军饷；第 7 波有精英「黑潮先锋」压阵；阵亡单位下波以 ${pct(BALANCE.rules.injuryRatio)} 战损生命归队，整波 0 阵亡的无损守波额外奖励军饷与天命值。</p></div>
+      <div class="help-item wide"><b><i>12</i>星愿、图鉴与波次变数（v3.0）</b><p><em>每局星愿</em>：开局随机抽 3 条目标（如双线共鸣 / 吞噬 5 次 / 无损守波 2 次 / 旋转 18 次等），达成即刻获得<em>星命碎片</em>。碎片可在顶部<em>图鉴</em>中兑换「星命祈愿」（${BALANCE.meta.fragments.heroCost} 碎片 → 本局立即获得一名超级英雄）；图鉴同时展示各兵种<em>熟练度</em>：征召 +1、吞噬 +3，累计 ${BALANCE.meta.codex.tiers.join(' / ')} 解锁四档永久小幅加成（仅对该兵种生效）。<em>波次词缀</em>：从第 2 波起每波随机 1 条（疾风/重甲/狂怒/坚壁/兽群），强化敌人并提高守波军饷；第 7 波有精英「黑潮先锋」压阵；阵亡单位下波满状态归队，整波 0 阵亡的无损守波额外奖励军饷与天命值。</p></div>
     </div>
     <div class="quality-legend">${legend}</div>
     <div class="help-foot"><button type="button" class="btn btn-gold" data-action="close-modal">明白了，继续守城</button></div>
@@ -4443,6 +4594,23 @@ function renderDevourPreview() {
   btn.textContent = `确认献祭（${many.rows.length}）`;
 }
 
+/* 批量设置选中的祭品（点选 / 全选 / 清空共用） */
+function setFodderSelection(ids) {
+  if (!modal || modal.type !== 'devour') return;
+  modal.fodderIds = (ids || []).slice();
+  const set = new Set(modal.fodderIds);
+  $$('.fodder-card', els.modalRoot).forEach(c => {
+    const on = set.has(Number(c.dataset.id));
+    c.classList.toggle('picked', on);
+    c.setAttribute('aria-pressed', String(on));
+  });
+  renderDevourPreview();
+}
+function allFodderIds() {
+  const main = modalMain();
+  if (!main) return [];
+  return state.units.filter(u => u.id !== main.id && u.deployed === null).map(u => u.id);
+}
 /* 点击祭品卡：多选切换（再点一次取消） */
 function selectFodder(id) {
   if (!modal || modal.type !== 'devour') return;
@@ -4451,13 +4619,7 @@ function selectFodder(id) {
   if (!main || !fodder || fodder.deployed !== null || fodder.id === main.id) return;
   const set = new Set(modal.fodderIds || []);
   if (set.has(id)) set.delete(id); else set.add(id);
-  modal.fodderIds = Array.from(set);
-  $$('.fodder-card', els.modalRoot).forEach(c => {
-    const on = set.has(Number(c.dataset.id));
-    c.classList.toggle('picked', on);
-    c.setAttribute('aria-pressed', String(on));
-  });
-  renderDevourPreview();
+  setFodderSelection(Array.from(set));
 }
 
 function performDevourFromModal() {
@@ -4548,6 +4710,7 @@ function devourUnits(mainId, fodderIds, opts = {}) {
   const lvMsg = main.level > beforeLv ? ` · 升至 Lv.${main.level}` : '';
   toast(`${prefix}获得 ${totalXp} 经验${inheritMsg}${engMsg}${poolMsg}${coinMsg}${lvMsg}${skipMsg}`, inheritMsg ? 'epic' : 'good', inheritMsg ? 3400 : 2600);
   if (events.length) queueGrowthBanners(main, { startLevel: beforeLv, levels: [], events });
+  if (!simMode) SFX.play('devour');
   ensureHeroPath();
   return true;
 }
@@ -4563,12 +4726,17 @@ function selectUnit(id) {
   renderRoster();
   renderDetail();
   syncField();
+  /* 小屏下若详情面板不在可视区，轻滚到可见位置，方便立刻查看属性 */
+  if (!simMode && typeof window !== 'undefined' && window.innerWidth <= 820 && els.detail && els.detail.getBoundingClientRect) {
+    const r = els.detail.getBoundingClientRect();
+    if (r.top > window.innerHeight - 120 || r.bottom < 0) { try { els.detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }
+  }
 }
 
 function deploySelectedTo(slotIdx = null, silent = false) {
   const u = getSelected();
   if (!u) return false;
-  if (u.fallen || u.hp <= 0) { if (!silent) toast(`${unitDisplayName(u)} 阵亡休整中，下一波开始时将以战损生命归队`, 'warn', 2000); return false; }
+  if (u.fallen || u.hp <= 0) { if (!silent) toast(`${unitDisplayName(u)} 阵亡休整中，下一波开始时将以满状态归队`, 'warn', 2000); return false; }
   if (u.deployed !== null) { if (!silent) toast('该单位已经在战场上了', 'info', 1800); return false; }
   let idx = slotIdx;
   if (idx === null || idx === undefined) {
@@ -4586,6 +4754,7 @@ function deploySelectedTo(slotIdx = null, silent = false) {
   renderDetail();
   updateHud();
   if (!silent) toast(`${unitDisplayName(u)} 已部署到${SLOTS[idx].label}`, 'good', 1700);
+  if (!simMode) SFX.play('deploy');
   return true;
 }
 
@@ -4598,7 +4767,32 @@ function withdrawSelected() {
   renderRoster();
   renderDetail();
   updateHud();
+  if (!simMode) SFX.play('move');
   toast(`${unitDisplayName(u)} 已从${label}撤回待命`, 'info', 1700);
+}
+
+/* v3.3 拖动换位：把已上阵单位与目标站位互换（目标为空位则直接移入） */
+function moveDeployedUnit(unitId, targetSlot) {
+  if (!state || state.mode === 'over') return false;
+  const limit = slotLimit();
+  if (targetSlot < 0 || targetSlot >= limit || targetSlot >= SLOTS.length) return false;
+  const u = state.units.find(x => x.id === unitId);
+  if (!u || u.deployed === null || u.hp <= 0) return false;
+  const from = u.deployed;
+  if (from === targetSlot) return false;
+  const other = state.units.find(x => x.id !== u.id && x.deployed === targetSlot && x.hp > 0);
+  u.deployed = targetSlot;
+  if (other) other.deployed = from;
+  state.selectedId = u.id;
+  syncField(new Set([u.id]));
+  renderRoster();
+  renderDetail();
+  updateHud();
+  if (!simMode) {
+    SFX.play('move');
+    toast(other ? `${unitDisplayName(u)} 与 ${unitDisplayName(other)} 交换了站位` : `${unitDisplayName(u)} 移动到${SLOTS[targetSlot].label}`, 'info', 1600);
+  }
+  return true;
 }
 
 /* ============================================================
@@ -4670,6 +4864,7 @@ function startSpin() {
   state.spinCount++;
   state.stats.spins++;
   state.stats.goldSpent += cost;
+  SFX.play('spin');
   state.spinState = 'spinning';
   state.lastHits = [];
   clearHighlights();
@@ -4734,6 +4929,7 @@ function resolveSpin(grid, session) {
     void els.machineFlash.offsetWidth;
     els.machineFlash.classList.add('on');
     updateHud();
+    SFX.play('super');
     later(() => completeSummon(hits, session, { superPrize: true, grid }), 450);
     return;
   }
@@ -4749,6 +4945,7 @@ function resolveSpin(grid, session) {
     els.resultDesc.textContent = `这次没有形成三连。下次旋转费用仍会上涨，稳住节奏再摇一次。`;
     els.resultLine.textContent = '0';
     els.summonChips.innerHTML = '<span class="summon-empty">提示：两枚相同图案 + 一枚战旗也能成线。</span>';
+    SFX.play('miss');
     updateHud();
     return;
   }
@@ -4911,6 +5108,7 @@ function completeSummon(hits, session, superInfo = null) {
   renderRoster(newIds);
   renderDetail();
   updateHud();
+  SFX.play(superInfo ? 'hero' : 'summon');
 
   if (superInfo) {
     showCallout('超级大奖', '九格归一 · 超级英雄降临', 'super', 1900);
@@ -5269,6 +5467,7 @@ const Battle = (() => {
   let unitFx = new Map(), enemyFx = new Map();
   let unitPick = [], slotPick = [];
   let hoverUnit = null, hoverSlot = -1;
+  let dragInfo = null;   // 拖动换位状态：{ unitId, fromSlot, targetSlot, clientX, clientY }
   let ambT = 0, gcT = 0;
   let torches = [], flagAnchor = null, stars = [], clouds = [];
   const sprCache = new Map();
@@ -5916,11 +6115,33 @@ const Battle = (() => {
     if (!state) return;
     const limit = slotLimit();
     const sel = getSelected();
-    const canDeploy = !!sel && sel.deployed === null && !sel.fallen && sel.hp > 0 && state.mode !== 'over';
+    const dragging = !!(dragInfo && dragInfo.unitId != null);
+    const canDeploy = !dragging && !!sel && sel.deployed === null && !sel.fallen && sel.hp > 0 && state.mode !== 'over';
     for (let i = 0; i < limit && i < SLOTS.length; i++) {
       const s = SLOTS[i];
-      if (state.units.some(u => u.deployed === i && u.hp > 0)) continue;
+      const occ = state.units.some(u => u.deployed === i && u.hp > 0);
       const x = Math.round(px(s.x)), y = Math.round(py(s.y) + 8 * sf) - Math.round(14 * sf);
+      if (dragging) {
+        /* 拖动换位高亮：目标站位（绿=与单位互换 / 金=移入空位），起点淡蓝提示 */
+        const isTarget = dragInfo.targetSlot === i;
+        const isFrom = dragInfo.fromSlot === i;
+        const pulse = 0.5 + 0.5 * Math.sin(t * 6 + i * 0.9);
+        ctx.fillStyle = isTarget ? (occ ? '#9be8a8' : '#ffd76e') : '#8fd8ff';
+        ctx.globalAlpha = isTarget ? 0.95 : (isFrom ? 0.32 : 0.42 + pulse * 0.2);
+        const hw = isTarget ? 12 : 9;
+        for (const sx of [-1, 1]) {
+          ctx.fillRect(x + sx * hw, y - hw, sx * 4, 2);
+          ctx.fillRect(x + sx * hw, y - hw, 2, 5);
+          ctx.fillRect(x + sx * hw, y + hw - 2, sx * 4, 2);
+          ctx.fillRect(x + sx * hw, y + hw - 5, 2, 5);
+        }
+        if (isTarget) {
+          ctx.fillRect(x - 9, y + hw + 2, 19, 2);
+          if (occ) { ctx.fillRect(x - 2, y - hw - 4, 5, 2); ctx.fillRect(x + 1, y - hw - 6, 2, 5); }
+        }
+        ctx.globalAlpha = 1;
+      }
+      if (occ) continue;
       if (canDeploy) {
         const pulse = 0.5 + 0.5 * Math.sin(t * 5 + i * 0.9);
         const hot = hoverSlot === i;
@@ -5944,6 +6165,30 @@ const Battle = (() => {
         ctx.fillRect(x, y - 4, 1, 9);
       }
     }
+  }
+
+  /* 拖动中的单位影像：半透明跟随指针，由 canvas 矩形换算逻辑坐标 */
+  function drawDragGhost() {
+    if (!state || !canvas || !dragInfo || dragInfo.unitId == null) return;
+    const u = state.units.find(x => x.id === dragInfo.unitId);
+    if (!u) return;
+    const r = canvas.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return;
+    const gx = Math.round((dragInfo.clientX - r.left) / r.width * W);
+    const gy = Math.round((dragInfo.clientY - r.top) / r.height * H);
+    const squad = squadOf(u);
+    ctx.save();
+    ctx.fillStyle = ARCH[u.type] ? ARCH[u.type].color : '#ffd76e';
+    ctx.globalAlpha = 0.3;
+    ctx.fillRect(gx - 16, gy + 4, 32, 4);
+    ctx.globalAlpha = 0.78;
+    for (let i = 0; i < squad.length; i++) {
+      const m = squad[i];
+      const spr = getSpr(m.name);
+      const w = spr.w * 2, h = spr.h * 2;
+      ctx.drawImage(spr.canvas, Math.round(gx - w / 2 + m.dx), Math.round(gy - h + 6 + m.dy), w, h);
+    }
+    ctx.restore();
   }
 
   /* ---------- 弹道 / 特效 / 粒子绘制 ---------- */
@@ -6226,6 +6471,7 @@ const Battle = (() => {
     drawProjectiles();
     drawEffects();
     drawParticles();
+    if (dragInfo) drawDragGhost();
     if (gateFlash > 0) drawGateFlash();
     ctx.restore();
     if (screenFlash > 0) {
@@ -6260,6 +6506,30 @@ const Battle = (() => {
     hoverSlot = hit && hit.type === 'slot' ? hit.index : -1;
     if (canvas) canvas.style.cursor = hit ? 'pointer' : 'default';
   }
+  /* ---------- 拖动换位支持（主程序 pointer 事件调用） ---------- */
+  function setDrag(info) {
+    dragInfo = info && info.unitId != null
+      ? { unitId: info.unitId, fromSlot: info.fromSlot, targetSlot: info.targetSlot, clientX: info.clientX, clientY: info.clientY }
+      : null;
+  }
+  function clearDrag() { dragInfo = null; }
+  /* 指针附近的站位（含已占用，用于拖动落点），返回索引或 -1 */
+  function slotAt(clientX, clientY) {
+    if (!canvas || !state) return -1;
+    const r = canvas.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return -1;
+    const lx = (clientX - r.left) / r.width * W;
+    const ly = (clientY - r.top) / r.height * H;
+    const limit = slotLimit();
+    const rad = Math.round(30 * Math.max(sf, 0.85));
+    let best = -1, bd = Infinity;
+    for (let i = 0; i < limit && i < SLOTS.length; i++) {
+      const x = px(SLOTS[i].x), y = py(SLOTS[i].y);
+      const d = (lx - x) * (lx - x) + (ly - y) * (ly - y);
+      if (d <= rad * rad && d < bd) { bd = d; best = i; }
+    }
+    return best;
+  }
 
   /* ---------- 外部钩子 ---------- */
   function init() {
@@ -6277,7 +6547,7 @@ const Battle = (() => {
     particles = []; effects = []; projectiles = [];
     unitFx = new Map(); enemyFx = new Map();
     unitPick = []; slotPick = [];
-    shake = 0; gateFlash = 0; screenFlash = 0; hoverUnit = null; hoverSlot = -1;
+    shake = 0; gateFlash = 0; screenFlash = 0; hoverUnit = null; hoverSlot = -1; dragInfo = null;
     if (ctx) { if (!bgBuilt) buildBackground(); render(); }
   }
   function syncField(newIds) {
@@ -6357,7 +6627,7 @@ const Battle = (() => {
   }
 
   return {
-    init, reset, tick, resize, pick, hover, syncField,
+    init, reset, tick, resize, pick, hover, syncField, setDrag, clearDrag, slotAt,
     lungeUnit, flashUnit, hitEnemy, enemyAttack, killEnemy, killUnit, flashGate, cancelShake,
     slashFx, burstFx, projectileFx, smiteFx,
     /* 供调试：读取逻辑分辨率 */
@@ -6441,6 +6711,12 @@ function applyBurn(e, dps, dur) {
     e.burn.until = Math.max(e.burn.until, until);
   }
 }
+/* v3.2 控制抗性（仅无尽）：精英/领主受到的眩晕时长与减速幅度按 BALANCE.enemies.tenacity 缩减，避免被单体永晕 */
+function controlResistOf(e) {
+  if (!e || !state || state.gameMode !== 'endless') return 0;
+  const t = (BALANCE.enemies && BALANCE.enemies.tenacity) || {};
+  return e.boss ? (t.boss || 0) : e.elite ? (t.elite || 0) : (t.normal || 0);
+}
 
 function performAttack(u, target, mult, depth, aura) {
   if (!target || !target.alive || u.hp <= 0) return;
@@ -6479,15 +6755,16 @@ function performAttack(u, target, mult, depth, aura) {
 
   const mainTarget = target;
   damageEnemy(mainTarget, dmg, { crit: isCrit, kind: 'dmg' });
+  if (!simMode) SFX.play(isCrit ? 'crit' : 'hit');
 
   /* --- 职业特性（参数均来自 ARCH[type].skill） --- */
   if (isBash && mainTarget.alive) {
-    mainTarget.stunUntil = Math.max(mainTarget.stunUntil || 0, state.clock + sk.stun[aw]);
+    mainTarget.stunUntil = Math.max(mainTarget.stunUntil || 0, state.clock + sk.stun[aw] * (1 - controlResistOf(mainTarget)));
     floatText(tx + 0.02, ty - 0.075, '眩晕', 'stun');
   }
   /* 超级英雄「星陨裁决」：每第 N 击眩晕主目标并溅射附近敌人；分支可附带处决（按自身攻击的真实伤害）或生命加成 */
   if (isSmite) {
-    if (mainTarget.alive) mainTarget.stunUntil = Math.max(mainTarget.stunUntil || 0, state.clock + sk.stun[aw]);
+    if (mainTarget.alive) mainTarget.stunUntil = Math.max(mainTarget.stunUntil || 0, state.clock + sk.stun[aw] * (1 - controlResistOf(mainTarget)));
     floatText(tx + 0.02, ty - 0.075, '眩晕', 'stun');
     spawnBurst(tx, ty, 'arcane');
     const smitePathDef = heroPathDef(u);
@@ -6549,8 +6826,8 @@ function performAttack(u, target, mult, depth, aura) {
     }
     /* 吸血：嗜血刻印 + 圣物「血宴之杯」按伤害百分比回复；v2.4 追加「每次命中回复最大生命 healOnHitPct」的固定续航 */
     const rb2 = relicBonus();
-    const healRate = engValue(u, 'blood') + rb2.lifesteal;
-    const healFlat = u.maxHp * (rb2.healOnHitPct || 0);
+    const healRate = engValue(u, 'blood') + effLifestealOf(rb2);
+    const healFlat = u.maxHp * effHealOnHitPctOf(rb2);
     if ((healRate > 0 || healFlat > 0) && u.hp > 0) {
       const heal = Math.min(u.maxHp - u.hp, dmg * healRate + healFlat);
       if (heal > 0.5) {
@@ -6564,7 +6841,7 @@ function performAttack(u, target, mult, depth, aura) {
     if (getEngLevel(u, 'frost') > 0 && mainTarget.alive) {
       const fr = ENGRAVINGS.frost;
       mainTarget.slowUntil = Math.max(mainTarget.slowUntil || 0, state.clock + fr.duration);
-      mainTarget.slowAmt = Math.max(mainTarget.slowAmt || 0, Math.min(fr.maxSlow, engValue(u, 'frost')));
+      mainTarget.slowAmt = Math.max(mainTarget.slowAmt || 0, Math.min(fr.maxSlow, engValue(u, 'frost') * (1 - controlResistOf(mainTarget))));
       floatText(mainTarget.x + 0.022, mainTarget.y - 0.04, '减速', 'frost');
     }
     if (getEngLevel(u, 'thunder') > 0 && nth % (ENGRAVINGS.thunder.every || 4) === 0) {
@@ -6602,6 +6879,7 @@ function killEnemy(e) {
   const reward = Math.max(1, Math.round(e.def.coin * (kc.base + kc.perWave * Math.max(0, state.wave)) * (1 + relicBonus().coinPct)));
   state.coins += reward;
   state.stats.kills++;
+  if (!simMode) SFX.play(e.boss ? 'bossDie' : 'enemyDie');
   floatText(e.x, e.y - (e.boss ? 0.115 : 0.068), '+' + reward, 'gold');
   enemyEls.delete(e.eid);
   Battle.killEnemy(e);
@@ -6621,13 +6899,17 @@ function createEnemyEl(e) {}
 function spawnEnemy(type, waveIdx, seq) {
   const def = ENEMIES[type];
   const sc = BALANCE.enemies.scale;
-  /* 波次缩放：标准 0~9 波用二次式；无尽第 11 波起按锚点复利续接（见 waveScaleValue） */
+  /* 波次缩放：标准 0~9 波用二次式；无尽第 11 波起按二次多项式续接（见 waveScaleValue） */
   const ws = c => waveScaleValue(c, waveIdx);
   const af = state.affix || null;                      // v3.0 波次词缀加成
   const hpMul = ws(sc.hp) * ((af && af.hpMul) || 1);
   const atkMul = ws(sc.atk) * ((af && af.atkMul) || 1);
   const gateMul = ws(sc.gate);
-  const hp = Math.max(1, Math.round(def.hp * hpMul));
+  /* v3.2：无尽里精英/领主额外生命（抵消英雄射程/眩晕的额外输出窗口与小怪掩护），标准 10 波不变 */
+  const roleHpMul = waveIdx >= WAVES.length
+    ? (def.boss ? (BALANCE.enemies.bossHpMul || 1) : def.elite ? (BALANCE.enemies.eliteHpMul || 1) : 1)
+    : 1;
+  const hp = Math.max(1, Math.round(def.hp * hpMul * roleHpMul));
   const atk = Math.max(1, Math.round(def.atk * atkMul));
   const armor = Math.max(0, Math.round(((def.armor || 0) + ((af && af.armorAdd) || 0)) * 1000) / 1000);
   const speed = def.speed * ((af && af.speedMul) || 1);
@@ -6654,6 +6936,7 @@ function spawnEnemy(type, waveIdx, seq) {
     updateBossBar();
     toast('黑潮领主踏入战场！集中火力，别让它靠近营地！', 'bad', 3200);
     showCallout('黑潮领主', '最终决战 · 守住营地', 'boss', 1700);
+    if (!simMode) SFX.play('bossRoar');
   } else if (e.elite) {
     toast(`${def.name}（精英）踏入战场！击退可获额外军饷`, 'bad', 2600);
     showCallout(def.name, '精英先锋 · 清除威胁', 'boss', 1500);
@@ -6676,6 +6959,7 @@ function enemyAttackUnit(e, target) {
 function enemyAttackGate(e) {
   if (state.mode === 'over') return;
   Battle.enemyAttack(e);
+  if (!simMode) SFX.play('gateHit');
   state.baseHp -= e.gateDmg;
   floatText(GATE_X + 0.012, GATE_Y - 0.08, '-' + e.gateDmg, 'gate');
   Battle.flashGate();
@@ -6694,7 +6978,7 @@ function damageUnit(u, raw, attacker) {
   const sk = skillOf(u);
   const rb = relicBonus();
   const syn = synergyState();   // v3.0 军阵羁绊：铁壁阵提供全团减伤
-  const dr = Math.min(BALANCE.combat.drCap + rb.drPct, (sk && sk.dr ? sk.dr[aw] : 0) + engValue(u, 'fortify') + rb.drPct + syn.dr);
+  const dr = Math.min(drCapOf(rb), (sk && sk.dr ? sk.dr[aw] : 0) + engValue(u, 'fortify') + effDrPctOf(rb) + syn.dr);
   const dmg = raw * (1 - dr);
   const slot = SLOTS[u.deployed];
   u.hp -= dmg;
@@ -6716,6 +7000,7 @@ function damageUnit(u, raw, attacker) {
 function killUnit(u) {
   const slotIdx = u.deployed;
   if (simMode) simLog.push({ wave: state.wave + 1, type: u.type, lv: u.level, q: u.quality, star: u.star, x: slotIdx !== null && slotIdx !== undefined ? SLOTS[slotIdx].x : null, roster: state.units.length });
+  if (!simMode) SFX.play('unitDie');
   Battle.killUnit(u, slotIdx);
   fieldEls.delete(u.id);
   u.fallen = true;
@@ -6724,7 +7009,7 @@ function killUnit(u) {
   u.hp = 0;
   state.pendingRosterRefresh = true;
   state.stats.losses = (state.stats.losses || 0) + 1;
-  if (!simMode) toast(`${unitFullTitle(u)} 阵亡 · 回营休整，下一波以战损生命归队`, 'bad', 2200);
+  if (!simMode) toast(`${unitFullTitle(u)} 阵亡 · 回营休整，下一波以满状态归队`, 'bad', 2200);
 }
 
 function updateUnits(dt) {
@@ -6903,16 +7188,25 @@ function endlessWaveDef(i) {
   endlessWaveCache.set(i, def);
   return def;
 }
-/* 敌人波次缩放：标准波次（w ≤ WAVES.length-1）用二次曲线；无尽波次以第 10 波为锚点按 (1+endlessMul)^(w-9) 复利续接；
-   第 30 波（w≥30）起叠加 endlessAccel 逐波加码（指数按三角数累加），保证高波次终会终结、不出现无限雪球 */
+/* 敌人波次缩放（v3.3）：全程二次多项式，不再有复利/指数加码。
+   · 标准 0~9 波：base + perWave*w + perWave2*w²（与原值完全一致）
+   · 无尽第 10 波起（idx > 9）：以第 10 波为锚点，n = idx - 9：
+       n ≤ quadJoin(10)（第 11~20 波）：anchor + endlessLinear*n + endlessQuad*n²（平缓爬升）
+       n > quadJoin（第 21 波起）：以第 20 波的数值与斜率连续接上 endlessQuad2*(n-10)²，
+       形成“前期可追赶、后期逐步收紧”的二次软上限，不会出现突然打不动/一触即死 */
 function waveScaleValue(c, waveIdx) {
   const last = WAVES.length - 1;
   if (waveIdx <= last) return c.base + c.perWave * waveIdx + (c.perWave2 || 0) * waveIdx * waveIdx;
   const anchor = c.base + c.perWave * last + (c.perWave2 || 0) * last * last;
-  let mult = anchor * Math.pow(1 + (c.endlessMul || 0), waveIdx - last);
-  const over = Math.max(0, waveIdx - 29);
-  if (over > 0 && c.endlessAccel) mult *= Math.pow(1 + c.endlessAccel, over * (over + 1) / 2);
-  return mult;
+  const n = waveIdx - last;
+  const J = (BALANCE.enemies && BALANCE.enemies.quadJoin) || 10;
+  const L = c.endlessLinear || 0, Q = c.endlessQuad || 0, Q2 = c.endlessQuad2 || 0;
+  if (n <= J) return anchor + L * n + Q * n * n;
+  /* 分段点处值与斜率连续：v(n)=vJ + slope*(n-J) + Q2*(n-J)² */
+  const vJ = L * J + Q * J * J;
+  const slope = L + 2 * Q * J;
+  const m = n - J;
+  return anchor + vJ + slope * m + Q2 * m * m;
 }
 
 function updateWavePill(force = false) {
@@ -6956,9 +7250,9 @@ function startWave(i) {
   state.wave = i;
   state.mode = 'combat';
   state.waveClock = 0;
-  /* v3.0 波次词缀（第 1 波无词缀）+ 开战前重整（不再回满战损单位） */
+  /* v3.0 波次词缀（第 1 波无词缀）+ 开战前重整（保证阵亡单位已满状态归队） */
   state.affix = rollWaveAffix(i);
-  restoreLegion('keep');
+  restoreLegion('full');
   updateAffixChip();
   syncField();
   renderRoster();
@@ -6970,6 +7264,7 @@ function startWave(i) {
   const tone = state.gameMode === 'endless' && w.boss ? 'boss' : 'wave';
   const affixTag = state.affix ? ` · ${state.affix.name}` : '';
   showCallout(`第 ${i + 1} 波`, `${w.title} · ${w.boss ? '领主压阵' : '黑潮来袭'}${affixTag}`, tone, 1700);
+  if (!simMode) SFX.play(tone === 'boss' ? 'bossRoar' : 'waveStart');
   updateHud();
   updateWavePill(true);
   if (state.gameMode !== 'endless' && i === WAVES.length - 1) toast('最终波 · 黑潮领主即将现身！', 'bad', 3000);
@@ -7017,6 +7312,7 @@ function clearWave() {
   const cleared = state.wave;
   const waveNum = cleared + 1;
   state.stats.wavesCleared = waveNum;
+  if (!simMode) SFX.play('waveClear');
   const wc = BALANCE.economy.waveClear;
   const af = state.affix || null;
   /* 守波军饷随波次线性增长；词缀提高奖励；无尽模式超出标准波次后额外按 endlessBonus 递增 */
@@ -7024,9 +7320,9 @@ function clearWave() {
   const reward = Math.max(1, Math.round((wc.base + waveNum * wc.perWave) * (1 + endlessExtra * (wc.endlessBonus || 0)) * (1 + (af && af.rewardPct ? af.rewardPct : 0)) * (1 + (relicBonus().coinPct || 0))));
   state.coins += reward;
   state.enemies = state.enemies.filter(e => e.alive);
-  /* v3.0 战损：先统计阵亡人数（0 阵亡 → 无损守波奖励），再按 injury 口径重整（阵亡者下波以战损生命归队） */
+  /* v3.3 阵亡重整：先统计阵亡人数（0 阵亡 → 无损守波奖励），再全员满状态归队 */
   const fallenCount = state.units.filter(u => u.fallen).length;
-  const revived = restoreLegion('injury');
+  const revived = restoreLegion('full');
   let perfectNote = '';
   if (fallenCount === 0) {
     const pc = BALANCE.economy.perfect;
@@ -7037,7 +7333,7 @@ function clearWave() {
     perfectNote = ` · 无损守波 +${bonus} 军饷 +${pc.fate || 0} 天命`;
   }
   const affixNote = af && af.rewardPct ? ` · 词缀「${af.name}」+${Math.round(af.rewardPct * 100)}%` : '';
-  const injuryNote = revived ? ` · ${revived} 名阵亡单位以战损生命归队` : '';
+  const injuryNote = revived ? ` · ${revived} 名阵亡单位已满状态归队` : '';
   toast(`第 ${waveNum} 波击退 · 军饷 +${reward}${affixNote}${perfectNote}${injuryNote}`, 'good', 3200);
   state.prevAffix = af ? af.id : null;
   state.affix = null;
@@ -7156,6 +7452,7 @@ function endGame(win) {
   Battle.cancelShake();
   state.mode = 'over';
   state.result = win ? 'win' : 'lose';
+  if (!simMode) SFX.play(win ? 'win' : 'lose');
   state.paused = false;
   state.spinState = 'idle';
   state.auto = false;                      // v2.6：结算时关闭托管
@@ -7279,6 +7576,7 @@ function bindEvents() {
   if (els.btnTech) els.btnTech.addEventListener('click', () => { els.btnTech.blur(); openTechModal(); });
   if (els.btnCodex) els.btnCodex.addEventListener('click', () => { els.btnCodex.blur(); openCodexModal(); });
   if (els.btnAccount) els.btnAccount.addEventListener('click', () => { els.btnAccount.blur(); openAccountModal(); });
+  if (els.btnSound) els.btnSound.addEventListener('click', () => { els.btnSound.blur(); SFX.unlock(); SFX.toggle(); });
   if (els.btnAuto) els.btnAuto.addEventListener('click', () => { els.btnAuto.blur(); setAuto(!(state && state.auto)); });
   if (els.btnAutoFloat) els.btnAutoFloat.addEventListener('click', () => { els.btnAutoFloat.blur(); setAuto(!(state && state.auto)); });
   if (els.autoTarget) els.autoTarget.addEventListener('change', () => {
@@ -7311,15 +7609,55 @@ function bindEvents() {
     }
   });
 
+  /* v3.3 战场拖动换位：按住已上阵单位拖动到任意站位松手即可交换/移入，轻点仍为选中查看属性 */
+  let battleDrag = null;
+  let suppressBattleClickUntil = 0;
+  const endBattleDrag = (e, cancelled) => {
+    if (!battleDrag || (e && e.pointerId !== undefined && e.pointerId !== battleDrag.pointerId)) return;
+    const ds = battleDrag;
+    battleDrag = null;
+    Battle.clearDrag();
+    try { if (els.battleScene.hasPointerCapture && els.battleScene.hasPointerCapture(ds.pointerId)) els.battleScene.releasePointerCapture(ds.pointerId); } catch (err) {}
+    if (!ds.active) return;
+    suppressBattleClickUntil = Date.now() + 350;
+    if (!cancelled && ds.targetSlot >= 0 && ds.targetSlot !== ds.fromSlot) moveDeployedUnit(ds.unitId, ds.targetSlot);
+  };
+  els.battleScene.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (!state || state.mode === 'over' || modal) return;
+    const hit = Battle.pick(e.clientX, e.clientY);
+    if (!hit || hit.type !== 'unit') return;
+    const u = state.units.find(x => x.id === hit.id);
+    if (!u || u.deployed === null || u.hp <= 0) return;
+    battleDrag = { unitId: u.id, fromSlot: u.deployed, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, targetSlot: u.deployed, active: false };
+  });
+  els.battleScene.addEventListener('pointermove', e => {
+    if (!battleDrag) { Battle.hover(e.clientX, e.clientY); return; }
+    if (e.pointerId !== battleDrag.pointerId) return;
+    if (!battleDrag.active) {
+      // 位移超过阈值才判定为拖动，避免轻点查看属性时误触发换位
+      if (Math.hypot(e.clientX - battleDrag.startX, e.clientY - battleDrag.startY) < 8) return;
+      battleDrag.active = true;
+      try { els.battleScene.setPointerCapture(e.pointerId); } catch (err) {}
+      Battle.hover(-9999, -9999);
+    }
+    battleDrag.targetSlot = Battle.slotAt(e.clientX, e.clientY);
+    Battle.setDrag({ unitId: battleDrag.unitId, fromSlot: battleDrag.fromSlot, targetSlot: battleDrag.targetSlot, clientX: e.clientX, clientY: e.clientY });
+  });
+  els.battleScene.addEventListener('pointerup', e => endBattleDrag(e, false));
+  els.battleScene.addEventListener('pointercancel', e => endBattleDrag(e, true));
+  els.battleScene.addEventListener('pointerleave', e => {
+    if (battleDrag) return;   // 拖动中由 setPointerCapture 接管
+    Battle.hover(-9999, -9999);
+  });
   els.battleScene.addEventListener('click', e => {
+    if (Date.now() < suppressBattleClickUntil) return;
     if (!state || state.mode === 'over') return;
     const hit = Battle.pick(e.clientX, e.clientY);
     if (!hit) return;
     if (hit.type === 'unit') selectUnit(hit.id);
     else if (hit.type === 'slot') deploySelectedTo(hit.index);
   });
-  els.battleScene.addEventListener('pointermove', e => { Battle.hover(e.clientX, e.clientY); });
-  els.battleScene.addEventListener('pointerleave', () => { Battle.hover(-9999, -9999); });
 
   els.modalRoot.addEventListener('click', e => {
     const actEl = e.target.closest('[data-action]');
@@ -7327,6 +7665,8 @@ function bindEvents() {
       const act = actEl.dataset.action;
       if (act === 'close-modal') { closeModal(); return; }
       if (act === 'fodder-pick') { e.preventDefault(); selectFodder(Number(actEl.dataset.id)); return; }
+      if (act === 'fodder-select-all') { setFodderSelection(allFodderIds()); return; }
+      if (act === 'fodder-clear-all') { setFodderSelection([]); return; }
       if (act === 'devour-confirm') { performDevourFromModal(); return; }
       if (act === 'pool-toggle') {
         if (modal && modal.type === 'devour') { modal.poolUse = !modal.poolUse; renderDevourPreview(); }
@@ -7374,6 +7714,11 @@ function bindEvents() {
     }
   });
 
+  /* 首次手势解锁 WebAudio（浏览器要求用户交互后才能出声） */
+  const unlockSfx = () => SFX.unlock();
+  document.addEventListener('pointerdown', unlockSfx, { passive: true });
+  document.addEventListener('keydown', unlockSfx);
+
   window.addEventListener('resize', () => {
     if (state && state.spinState === 'idle' && state.lastHits && state.lastHits.length && state.mode !== 'over') {
       drawPaylines(state.lastHits);
@@ -7415,7 +7760,7 @@ function init() {
     'bestChip', 'bestLabel', 'bestValue', 'modeNormal', 'modeEndless', 'relicStrip',
     'btnNextWave', 'nextWaveText', 'nextWaveSub', 'btnTech', 'coreChip', 'btnAccount', 'accountName',
     'btnCodex', 'fragChip', 'fateRow', 'fateFill', 'fateText', 'affixChip', 'wishStrip', 'synergyStrip',
-    'btnAuto', 'autoTarget', 'btnAutoFloat'
+    'btnAuto', 'autoTarget', 'btnAutoFloat', 'btnSound'
   ];
   els = {};
   ids.forEach(id => { els[id] = document.getElementById(id); });
@@ -7425,6 +7770,7 @@ function init() {
   els.helpBtn = els.btnHelp;
   els.pauseOverlay = document.getElementById('pauseOverlay');
   els.scenePill = document.getElementById('scenePill');
+  SFX.syncUI();
 
   els.hudWaveIcon.innerHTML = icon('boss');
 
@@ -7581,7 +7927,7 @@ function simPrep(mode) {
 }
 /* 圣物启发式评分（自动模拟用）：战备输出优先，其次机运与成长；只在当前三选一里选最高分 */
 const SIM_RELIC_SCORE = { atkPct: 110, hastePct: 105, lifesteal: 90, healOnHitPct: 3000, critPct: 80, hpPct: 70, drPct: 90, qualityBonus: 400, qualityChance: 250, superChanceMul: 220, luckChance: 80, coinPct: 55, xpPct: 45, overflowXpPct: 25, spinCostPct: 40, missRefundBonus: 20,
-  /* v3.0 新增圣物启发式评分 */ dmgPct: 240, bigDmgPct: 60, reviveHpPct: 90, engPct: 110, lineCoins: 14, startFate: 1.2, devourCoin: 10 };
+  /* v3.3 新增圣物启发式评分 */ dmgPct: 240, bigDmgPct: 60, engPct: 110, lineCoins: 14, startFate: 1.2, devourCoin: 10 };
 function simRelicScore(def) {
   if (!def || !def.fx) return 0;
   let score = 0;
@@ -7677,7 +8023,7 @@ window.__ROLL_ARMY__ = {
   get balance() { return BALANCE; },
   get records() { return records; },
   startSpin, reset: resetGame, devourUnit, togglePause, toggleSpeed, switchGameMode,
-  selectUnit, deploySelectedTo, withdrawSelected, startWave, nextWave,
+  selectUnit, deploySelectedTo, withdrawSelected, moveDeployedUnit, startWave, nextWave,
   skipCountdown() { return nextWave(); },
   openHelpModal, openDevourModal, openRelicModal, chooseRelic, applyRelic, closeModal, end: endGame,
   openCodexModal, prayHeroFromCodex,
